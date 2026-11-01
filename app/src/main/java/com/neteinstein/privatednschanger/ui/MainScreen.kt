@@ -4,6 +4,7 @@ import android.app.StatusBarManager
 import android.appwidget.AppWidgetManager
 import android.content.ComponentName
 import android.content.Context
+import android.content.Intent
 import android.graphics.drawable.Icon
 import android.os.Build
 import androidx.compose.foundation.layout.Arrangement
@@ -25,9 +26,9 @@ import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Shield
 import androidx.compose.material.icons.filled.Tune
+import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material.icons.filled.Widgets
 import androidx.compose.material.icons.outlined.Shield
-import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -40,14 +41,15 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -67,21 +69,26 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import androidx.core.net.toUri
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.neteinstein.privatednschanger.R
 import com.neteinstein.privatednschanger.data.DnsPreset
+import com.neteinstein.privatednschanger.data.PrivateDnsManager
 import com.neteinstein.privatednschanger.data.PrivateDnsMode
 import com.neteinstein.privatednschanger.tile.PrivateDnsTileService
 import com.neteinstein.privatednschanger.widget.PrivateDnsWidgetReceiver
 import kotlinx.coroutines.launch
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun MainScreen(viewModel: MainViewModel = hiltViewModel()) {
+fun MainScreen(
+    modifier: Modifier = Modifier,
+    viewModel: MainViewModel = hiltViewModel(),
+) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val snackbar = remember { SnackbarHostState() }
+    val context = LocalContext.current
 
     LifecycleResumeEffect(Unit) {
         viewModel.refreshPermission()
@@ -91,30 +98,78 @@ fun MainScreen(viewModel: MainViewModel = hiltViewModel()) {
         viewModel.messages.collect { snackbar.showSnackbar(it) }
     }
 
+    MainContent(
+        state = state,
+        actions =
+            MainActions(
+                onToggle = viewModel::toggle,
+                onUseHostname = viewModel::useHostname,
+                onRemoveCustom = viewModel::removeCustom,
+                onDisable = viewModel::disable,
+                onSetAutomatic = viewModel::setAutomatic,
+                onAddWidget = { requestPinWidget(context) },
+                onAddTile = { requestAddTile(context) },
+                onOpenPrivacyPolicy = { openUrl(context, PRIVACY_POLICY_URL) },
+                onOpenSource = { openUrl(context, SOURCE_URL) },
+            ),
+        snackbarHostState = snackbar,
+        modifier = modifier,
+    )
+}
+
+/** Everything the screen can ask for; the stateful [MainScreen] wires it to the view model. */
+data class MainActions(
+    val onToggle: () -> Unit = {},
+    val onUseHostname: (String) -> Unit = {},
+    val onRemoveCustom: (String) -> Unit = {},
+    val onDisable: () -> Unit = {},
+    val onSetAutomatic: () -> Unit = {},
+    val onAddWidget: () -> Unit = {},
+    val onAddTile: () -> Unit = {},
+    val onOpenPrivacyPolicy: () -> Unit = {},
+    val onOpenSource: () -> Unit = {},
+)
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun MainContent(
+    state: MainUiState,
+    actions: MainActions,
+    modifier: Modifier = Modifier,
+    snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
+    canAddTile: Boolean = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU,
+) {
     Scaffold(
+        modifier = modifier,
         topBar = { TopAppBar(title = { Text("Private DNS") }) },
-        snackbarHost = { SnackbarHost(snackbar) },
+        snackbarHost = { SnackbarHost(snackbarHostState) },
     ) { padding ->
         var hostInput by rememberSaveable { mutableStateOf("") }
         val enabled = state.hasPermission
+        val valid = PrivateDnsManager.isValidHostname(hostInput)
+        val submitHost = {
+            actions.onUseHostname(hostInput)
+            hostInput = ""
+        }
 
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(
-                start = 16.dp,
-                end = 16.dp,
-                top = padding.calculateTopPadding() + 8.dp,
-                bottom = padding.calculateBottomPadding() + 16.dp,
-            ),
+            contentPadding =
+                PaddingValues(
+                    start = 16.dp,
+                    end = 16.dp,
+                    top = padding.calculateTopPadding() + 8.dp,
+                    bottom = padding.calculateBottomPadding() + 16.dp,
+                ),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             if (!state.hasPermission) {
                 item { PermissionCard(state.grantCommand) }
             }
 
-            item { ToggleCard(state, enabled = enabled, onToggle = viewModel::toggle) }
+            item { ToggleCard(state, enabled = enabled, onToggle = actions.onToggle) }
 
-            item { AddShortcutsRow() }
+            item { AddShortcutsRow(canAddTile, actions.onAddWidget, actions.onAddTile) }
 
             item {
                 SectionTitle("Provider for the widget and tile")
@@ -129,14 +184,13 @@ fun MainScreen(viewModel: MainViewModel = hiltViewModel()) {
                     preset = preset,
                     selected = state.toggleHost == preset.host,
                     enabled = enabled,
-                    onClick = { viewModel.useHostname(preset.host) },
-                    onDelete = { viewModel.removeCustom(preset.host) },
+                    onClick = { actions.onUseHostname(preset.host) },
+                    onDelete = { actions.onRemoveCustom(preset.host) },
                 )
             }
 
             item {
                 SectionTitle("Custom provider")
-                val valid = viewModel.isValidHostname(hostInput)
                 OutlinedTextField(
                     value = hostInput,
                     onValueChange = { hostInput = it.trim() },
@@ -147,22 +201,18 @@ fun MainScreen(viewModel: MainViewModel = hiltViewModel()) {
                     supportingText = {
                         if (hostInput.isNotEmpty() && !valid) Text("Not a valid hostname")
                     },
-                    keyboardOptions = KeyboardOptions(
-                        keyboardType = KeyboardType.Uri,
-                        imeAction = ImeAction.Done,
-                    ),
-                    keyboardActions = KeyboardActions(onDone = {
-                        if (valid && enabled) {
-                            viewModel.useHostname(hostInput)
-                            hostInput = ""
-                        }
-                    }),
+                    keyboardOptions =
+                        KeyboardOptions(
+                            keyboardType = KeyboardType.Uri,
+                            imeAction = ImeAction.Done,
+                        ),
+                    keyboardActions =
+                        KeyboardActions(onDone = {
+                            if (valid && enabled) submitHost()
+                        }),
                 )
                 Button(
-                    onClick = {
-                        viewModel.useHostname(hostInput)
-                        hostInput = ""
-                    },
+                    onClick = submitHost,
                     enabled = enabled && valid,
                     modifier = Modifier.fillMaxWidth(),
                 ) { Text("Add and use") }
@@ -179,9 +229,9 @@ fun MainScreen(viewModel: MainViewModel = hiltViewModel()) {
                             enabled = enabled,
                             onClick = {
                                 when (mode) {
-                                    PrivateDnsMode.OFF -> viewModel.disable()
-                                    PrivateDnsMode.AUTOMATIC -> viewModel.setAutomatic()
-                                    PrivateDnsMode.HOSTNAME -> viewModel.useHostname(state.toggleHost)
+                                    PrivateDnsMode.OFF -> actions.onDisable()
+                                    PrivateDnsMode.AUTOMATIC -> actions.onSetAutomatic()
+                                    PrivateDnsMode.HOSTNAME -> actions.onUseHostname(state.toggleHost)
                                 }
                             },
                             shape = SegmentedButtonDefaults.itemShape(index, modes.size),
@@ -189,16 +239,41 @@ fun MainScreen(viewModel: MainViewModel = hiltViewModel()) {
                     }
                 }
             }
+
+            item {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.Center,
+                ) {
+                    TextButton(onClick = actions.onOpenPrivacyPolicy) { Text("Privacy policy") }
+                    TextButton(onClick = actions.onOpenSource) { Text("Source code") }
+                }
+            }
         }
     }
 }
 
-private val PrivateDnsMode.label: String
-    get() = when (this) {
-        PrivateDnsMode.OFF -> "Off"
-        PrivateDnsMode.AUTOMATIC -> "Automatic"
-        PrivateDnsMode.HOSTNAME -> "Hostname"
+/** Published by .github/workflows/privacy-policy.yml from store-listing/privacy-policy/. */
+const val PRIVACY_POLICY_URL = "https://neteinstein.github.io/Private-DNS-Changer/privacy-policy/"
+const val SOURCE_URL = "https://github.com/neteinstein/Private-DNS-Changer"
+
+/** Opens [url] in the browser; the app itself has no network access. */
+private fun openUrl(
+    context: Context,
+    url: String,
+) {
+    runCatching {
+        context.startActivity(Intent(Intent.ACTION_VIEW, url.toUri()).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
     }
+}
+
+private val PrivateDnsMode.label: String
+    get() =
+        when (this) {
+            PrivateDnsMode.OFF -> "Off"
+            PrivateDnsMode.AUTOMATIC -> "Automatic"
+            PrivateDnsMode.HOSTNAME -> "Hostname"
+        }
 
 @Composable
 private fun SectionTitle(text: String) {
@@ -211,18 +286,24 @@ private fun SectionTitle(text: String) {
 }
 
 @Composable
-private fun ToggleCard(state: MainUiState, enabled: Boolean, onToggle: () -> Unit) {
+private fun ToggleCard(
+    state: MainUiState,
+    enabled: Boolean,
+    onToggle: () -> Unit,
+) {
     val dns = state.dns
     Card(
         onClick = onToggle,
         enabled = enabled,
-        colors = CardDefaults.cardColors(
-            containerColor = if (state.isOn) {
-                MaterialTheme.colorScheme.primaryContainer
-            } else {
-                MaterialTheme.colorScheme.surfaceVariant
-            },
-        ),
+        colors =
+            CardDefaults.cardColors(
+                containerColor =
+                    if (state.isOn) {
+                        MaterialTheme.colorScheme.primaryContainer
+                    } else {
+                        MaterialTheme.colorScheme.surfaceVariant
+                    },
+            ),
     ) {
         Row(
             Modifier
@@ -257,20 +338,23 @@ private fun ToggleCard(state: MainUiState, enabled: Boolean, onToggle: () -> Uni
 }
 
 @Composable
-private fun AddShortcutsRow() {
-    val context = LocalContext.current
+private fun AddShortcutsRow(
+    canAddTile: Boolean,
+    onAddWidget: () -> Unit,
+    onAddTile: () -> Unit,
+) {
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         OutlinedButton(
-            onClick = { requestPinWidget(context) },
+            onClick = onAddWidget,
             modifier = Modifier.weight(1f),
         ) {
             Icon(Icons.Filled.Widgets, contentDescription = null)
             Spacer(Modifier.size(8.dp))
             Text("Add widget")
         }
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+        if (canAddTile) {
             OutlinedButton(
-                onClick = { requestAddTile(context) },
+                onClick = onAddTile,
                 modifier = Modifier.weight(1f),
             ) {
                 Icon(Icons.Filled.Tune, contentDescription = null)
@@ -297,10 +381,11 @@ private fun PermissionCard(command: String) {
     val clipboard = LocalClipboard.current
     val scope = rememberCoroutineScope()
     Card(
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.errorContainer,
-            contentColor = MaterialTheme.colorScheme.onErrorContainer,
-        ),
+        colors =
+            CardDefaults.cardColors(
+                containerColor = MaterialTheme.colorScheme.errorContainer,
+                contentColor = MaterialTheme.colorScheme.onErrorContainer,
+            ),
     ) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -354,23 +439,25 @@ private fun PresetRow(
     Card(onClick = onClick, enabled = enabled) {
         ListItem(
             headlineContent = { Text(preset.name) },
-            supportingContent = if (preset.name != preset.host) {
-                { Text(preset.host, fontFamily = FontFamily.Monospace) }
-            } else {
-                null
-            },
+            supportingContent =
+                if (preset.name != preset.host) {
+                    { Text(preset.host, fontFamily = FontFamily.Monospace) }
+                } else {
+                    null
+                },
             leadingContent = {
                 RadioButton(selected = selected, onClick = null, enabled = enabled)
             },
-            trailingContent = if (!preset.builtIn) {
-                {
-                    IconButton(onClick = onDelete) {
-                        Icon(Icons.Filled.Delete, contentDescription = "Remove ${preset.host}")
+            trailingContent =
+                if (!preset.builtIn) {
+                    {
+                        IconButton(onClick = onDelete) {
+                            Icon(Icons.Filled.Delete, contentDescription = "Remove ${preset.host}")
+                        }
                     }
-                }
-            } else {
-                null
-            },
+                } else {
+                    null
+                },
             colors = ListItemDefaults.colors(containerColor = Color.Transparent),
         )
     }

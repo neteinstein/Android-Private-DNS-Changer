@@ -52,8 +52,22 @@ If the permission hasn't been granted yet, the widget shows *Setup needed*, the 
 ## Build
 
 ```sh
-./gradlew assembleDebug        # APK in app/build/outputs/apk/debug/
-./gradlew testDebugUnitTest lintDebug
+./gradlew assembleDebug                                    # APK in app/build/outputs/apk/debug/
+./gradlew ktlintCheck :app:lintDebug                       # style + Android Lint
+./gradlew :app:testDebugUnitTest :app:verifyRoborazziDebug # Robolectric tests + screenshots
+./gradlew assembleRelease && ./scripts/verify-obfuscation.sh
 ```
 
-Requires JDK 17+ and Android SDK platform 37.
+Requires JDK 21 and Android SDK platform 37 (`scripts/setup-android-sdk.sh` installs it).
+
+## CI/CD
+
+PR checks (ktlint + Android Lint, debug build, minified release with an obfuscation check, unit and
+screenshot tests, coverage), signed releases from `main` to GitHub Releases and optionally the Play
+Console, a Conventional Commits PR-title check and Dependabot. See [CI_CD.md](CI_CD.md) for the
+details and the secrets to set up.
+
+## Play Store
+
+The listing text, graphics, privacy policy and Play Console answers (including the `adb` instructions
+for the app reviewer) are in [`store-listing/`](store-listing/README.md).

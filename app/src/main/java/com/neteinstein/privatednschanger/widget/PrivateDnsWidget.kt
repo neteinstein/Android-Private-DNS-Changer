@@ -17,13 +17,13 @@ import androidx.glance.Image
 import androidx.glance.ImageProvider
 import androidx.glance.LocalSize
 import androidx.glance.action.ActionParameters
+import androidx.glance.action.actionStartActivity
 import androidx.glance.action.clickable
 import androidx.glance.appwidget.GlanceAppWidget
 import androidx.glance.appwidget.GlanceAppWidgetReceiver
 import androidx.glance.appwidget.SizeMode
 import androidx.glance.appwidget.action.ActionCallback
 import androidx.glance.appwidget.action.actionRunCallback
-import androidx.glance.action.actionStartActivity
 import androidx.glance.appwidget.cornerRadius
 import androidx.glance.appwidget.provideContent
 import androidx.glance.background
@@ -53,10 +53,12 @@ import kotlinx.coroutines.withContext
 
 /** Home screen widget: one tap turns the pre-configured Private DNS on or off. */
 class PrivateDnsWidget : GlanceAppWidget() {
-
     override val sizeMode = SizeMode.Responsive(setOf(SMALL, WIDE))
 
-    override suspend fun provideGlance(context: Context, id: GlanceId) {
+    override suspend fun provideGlance(
+        context: Context,
+        id: GlanceId,
+    ) {
         val deps = context.widgetDeps()
         val manager = deps.dnsManager()
         provideContent {
@@ -70,7 +72,10 @@ class PrivateDnsWidget : GlanceAppWidget() {
         }
     }
 
-    override suspend fun providePreview(context: Context, widgetCategory: Int) {
+    override suspend fun providePreview(
+        context: Context,
+        widgetCategory: Int,
+    ) {
         provideContent { WidgetContent(hasPermission = true, on = true, host = "dns.google") }
     }
 
@@ -81,30 +86,37 @@ class PrivateDnsWidget : GlanceAppWidget() {
 }
 
 @Composable
-private fun WidgetContent(hasPermission: Boolean, on: Boolean, host: String?) {
+internal fun WidgetContent(
+    hasPermission: Boolean,
+    on: Boolean,
+    host: String?,
+) {
     GlanceTheme {
         val colors = GlanceTheme.colors
         val bg = if (on && hasPermission) colors.primary else colors.secondaryContainer
         val fg = if (on && hasPermission) colors.onPrimary else colors.onSecondaryContainer
-        val status = when {
-            !hasPermission -> "Setup needed"
-            on -> host ?: "On"
-            else -> "Off"
-        }
-        val action = if (hasPermission) {
-            actionRunCallback<ToggleDnsAction>()
-        } else {
-            actionStartActivity<MainActivity>()
-        }
+        val status =
+            when {
+                !hasPermission -> "Setup needed"
+                on -> host ?: "On"
+                else -> "Off"
+            }
+        val action =
+            if (hasPermission) {
+                actionRunCallback<ToggleDnsAction>()
+            } else {
+                actionStartActivity<MainActivity>()
+            }
         val wide = LocalSize.current.width >= 110.dp
 
         Row(
-            modifier = GlanceModifier
-                .fillMaxSize()
-                .cornerRadius(24.dp)
-                .background(bg)
-                .clickable(action)
-                .padding(horizontal = 12.dp, vertical = 8.dp),
+            modifier =
+                GlanceModifier
+                    .fillMaxSize()
+                    .cornerRadius(24.dp)
+                    .background(bg)
+                    .clickable(action)
+                    .padding(horizontal = 12.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalAlignment = if (wide) Alignment.Start else Alignment.CenterHorizontally,
         ) {
@@ -134,7 +146,11 @@ private fun WidgetContent(hasPermission: Boolean, on: Boolean, host: String?) {
 }
 
 class ToggleDnsAction : ActionCallback {
-    override suspend fun onAction(context: Context, glanceId: GlanceId, parameters: ActionParameters) {
+    override suspend fun onAction(
+        context: Context,
+        glanceId: GlanceId,
+        parameters: ActionParameters,
+    ) {
         val result = context.widgetDeps().toggle().toggle()
         result.exceptionOrNull()?.let { error ->
             withContext(Dispatchers.Main) {
@@ -152,19 +168,20 @@ class PrivateDnsWidgetReceiver : GlanceAppWidgetReceiver() {
 @InstallIn(SingletonComponent::class)
 interface WidgetEntryPoint {
     fun dnsManager(): PrivateDnsManager
+
     fun toggle(): PrivateDnsToggle
+
     fun presets(): DnsPresetsRepository
 }
 
-private fun Context.widgetDeps(): WidgetEntryPoint =
-    EntryPointAccessors.fromApplication(applicationContext, WidgetEntryPoint::class.java)
+private fun Context.widgetDeps(): WidgetEntryPoint = EntryPointAccessors.fromApplication(applicationContext, WidgetEntryPoint::class.java)
 
 /** Publishes generated widget picker previews (Android 15+). Safe to call repeatedly. */
 suspend fun publishWidgetPreviews(context: Context) {
     if (Build.VERSION.SDK_INT < Build.VERSION_CODES.VANILLA_ICE_CREAM) return
     runCatching {
-        androidx.glance.appwidget.GlanceAppWidgetManager(context)
+        androidx.glance.appwidget
+            .GlanceAppWidgetManager(context)
             .setWidgetPreviews(PrivateDnsWidgetReceiver::class)
     }
 }
-

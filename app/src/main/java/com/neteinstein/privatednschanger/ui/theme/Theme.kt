@@ -16,14 +16,23 @@ private val Brand = Color(0xFF1B5E9E)
 @Composable
 fun PrivateDnsTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
+    dynamicColor: Boolean = true,
     content: @Composable () -> Unit,
 ) {
     val context = LocalContext.current
-    val colors = when {
-        Build.VERSION.SDK_INT >= Build.VERSION_CODES.S ->
-            if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
-        darkTheme -> darkColorScheme(primary = Color(0xFF9FCAFF))
-        else -> lightColorScheme(primary = Brand)
-    }
+    val colors =
+        when {
+            dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
+                if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
+            }
+
+            darkTheme -> {
+                darkColorScheme(primary = Color(0xFF9FCAFF))
+            }
+
+            else -> {
+                lightColorScheme(primary = Brand)
+            }
+        }
     MaterialTheme(colorScheme = colors, content = content)
 }

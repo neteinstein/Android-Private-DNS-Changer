@@ -1,0 +1,5 @@
+First release of Private DNS Changer.
+• Turn Private DNS on and off in one tap, with your chosen provider.
+• Home screen widget and Quick Settings tile.
+• Built-in providers (Cloudflare, Google, Quad9, AdGuard, Mullvad) or your own hostname, e.g. NextDNS.
+• One-time setup: grant WRITE_SECURE_SETTINGS with the adb command shown in the app.

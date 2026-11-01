@@ -16,7 +16,7 @@ class HostnameValidationTest {
 
     @Test
     fun invalidHostnames() {
-        listOf("", "localhost", "-bad.com", "bad-.com", "a..b", "has space.com", "https://dns.google")
+        listOf("", "localhost", "-bad.com", "bad-.com", "a..b", "has space.com", "https://dns.google", "a".repeat(254) + ".com")
             .forEach { assertFalse(it, isValidHostname(it)) }
     }
 

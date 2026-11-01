@@ -17,34 +17,36 @@ import javax.inject.Singleton
  * (the one picked in the app). "Off" disables Private DNS.
  */
 @Singleton
-class PrivateDnsToggle @Inject constructor(
-    @param:ApplicationContext private val context: Context,
-    private val dnsManager: PrivateDnsManager,
-    private val presets: DnsPresetsRepository,
-) {
-    fun isOn(state: PrivateDnsState = dnsManager.currentState()): Boolean =
-        state.mode == PrivateDnsMode.HOSTNAME
+class PrivateDnsToggle
+    @Inject
+    constructor(
+        @param:ApplicationContext private val context: Context,
+        private val dnsManager: PrivateDnsManager,
+        private val presets: DnsPresetsRepository,
+    ) {
+        fun isOn(state: PrivateDnsState = dnsManager.currentState()): Boolean = state.mode == PrivateDnsMode.HOSTNAME
 
-    suspend fun toggle(): Result<Unit> {
-        val result = if (isOn()) {
-            dnsManager.disable()
-        } else {
-            dnsManager.setHostname(presets.toggleHost())
+        suspend fun toggle(): Result<Unit> {
+            val result =
+                if (isOn()) {
+                    dnsManager.disable()
+                } else {
+                    dnsManager.setHostname(presets.toggleHost())
+                }
+            refreshSurfaces()
+            return result
         }
-        refreshSurfaces()
-        return result
-    }
 
-    /** Redraws the widget(s) and asks the system to refresh the quick settings tile. */
-    suspend fun refreshSurfaces() {
-        TileService.requestListeningState(
-            context,
-            ComponentName(context, PrivateDnsTileService::class.java),
-        )
-        refreshWidgets()
-    }
+        /** Redraws the widget(s) and asks the system to refresh the quick settings tile. */
+        suspend fun refreshSurfaces() {
+            TileService.requestListeningState(
+                context,
+                ComponentName(context, PrivateDnsTileService::class.java),
+            )
+            refreshWidgets()
+        }
 
-    suspend fun refreshWidgets() {
-        PrivateDnsWidget().updateAll(context)
+        suspend fun refreshWidgets() {
+            PrivateDnsWidget().updateAll(context)
+        }
     }
-}
