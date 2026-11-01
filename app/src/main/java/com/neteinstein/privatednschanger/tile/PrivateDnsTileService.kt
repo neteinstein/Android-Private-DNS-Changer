@@ -25,9 +25,10 @@ import javax.inject.Inject
  */
 @AndroidEntryPoint
 class PrivateDnsTileService : TileService() {
-
     @Inject lateinit var dnsManager: PrivateDnsManager
+
     @Inject lateinit var toggle: PrivateDnsToggle
+
     @Inject lateinit var presets: DnsPresetsRepository
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
@@ -65,16 +66,18 @@ class PrivateDnsTileService : TileService() {
         val state = dnsManager.currentState()
         val on = toggle.isOn(state)
         tile.label = getString(R.string.tile_label)
-        tile.state = when {
-            !dnsManager.hasPermission() -> Tile.STATE_UNAVAILABLE
-            on -> Tile.STATE_ACTIVE
-            else -> Tile.STATE_INACTIVE
-        }
-        tile.subtitle = when {
-            !dnsManager.hasPermission() -> getString(R.string.setup_needed)
-            on -> state.specifier
-            else -> getString(R.string.off_tap_for, presets.toggleHost())
-        }
+        tile.state =
+            when {
+                !dnsManager.hasPermission() -> Tile.STATE_UNAVAILABLE
+                on -> Tile.STATE_ACTIVE
+                else -> Tile.STATE_INACTIVE
+            }
+        tile.subtitle =
+            when {
+                !dnsManager.hasPermission() -> getString(R.string.setup_needed)
+                on -> state.specifier
+                else -> getString(R.string.off_tap_for, presets.toggleHost())
+            }
         tile.updateTile()
     }
 
