@@ -12,6 +12,7 @@ from that standard, the last section says why.
 | PR Checks | `.github/workflows/pr.yml` | Pull requests into `main` or `develop` (opened, synchronised, reopened) |
 | Release | `.github/workflows/release.yml` | Pushes to `main`; manual run |
 | PR title | `.github/workflows/pr-title.yml` | Pull requests (opened, edited, updated) |
+| Privacy policy | `.github/workflows/privacy-policy.yml` | Pushes to `main` that change `store-listing/privacy-policy/`; manual run |
 | Dependabot | `.github/dependabot.yml` | Weekly `gradle` and `github-actions` update PRs |
 
 All workflows use Temurin JDK 21, `actions/setup-java` with the Gradle cache, `gradle/actions/setup-gradle`,
@@ -58,6 +59,13 @@ On every push to `main`:
    `publishReleaseBundle` (Gradle Play Publisher) to the `internal` track, or `PLAY_TRACK`.
    Otherwise it logs a notice and skips.
 
+### Privacy policy
+
+Publishes `store-listing/privacy-policy/` on GitHub Pages: the site root links to the policy, and the
+policy itself is at https://neteinstein.github.io/Private-DNS-Changer/privacy-policy/. That URL goes
+into the Play Console and the app's footer. One-time setup: *Settings → Pages → Build and
+deployment → Source* = **GitHub Actions**. Until that is set, the deploy job fails.
+
 ### PR title
 
 Rejects titles that are not Conventional Commits (`type(scope): subject`, with type one of feat,
@@ -98,7 +106,7 @@ The Play Developer API can only update an app that already has one release, so t
 upload is manual**: download the `.aab` from the GitHub Release and upload it under Play Console →
 the app → Testing or Production → Create release. Every release after that is automated by
 `publishReleaseBundle`. The listing text, graphics, privacy policy and App content answers are in
-[`store/`](store/README.md); the privacy policy still has to be hosted at a public URL.
+[`store-listing/`](store-listing/README.md); the privacy policy still has to be hosted at a public URL.
 
 Note that `WRITE_SECURE_SETTINGS` is a signature|privileged|development permission: Play accepts
 apps that declare it, but users still have to grant it with `adb` as described in the README.

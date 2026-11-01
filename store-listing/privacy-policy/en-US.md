@@ -48,5 +48,6 @@ The app is not directed at children and collects no data from anyone.
 
 ## Changes and contact
 
-If this policy changes, the new version will be published at the same address with a new date.
+This policy is published at https://neteinstein.github.io/Private-DNS-Changer/privacy-policy/ and linked from the app.
+If it changes, the new version will be published at the same address with a new date.
 Questions: open an issue at https://github.com/neteinstein/Private-DNS-Changer/issues.

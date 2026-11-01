@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Checks store/ against the Play Console limits before uploading.
+"""Checks store-listing/ against the Play Console limits before uploading.
 
 Text: title <= 30, short description <= 80, full description <= 4000, release notes <= 500
 characters. Images: icon 512 x 512 PNG (alpha allowed, <= 1 MB); feature graphic 1024 x 500 without

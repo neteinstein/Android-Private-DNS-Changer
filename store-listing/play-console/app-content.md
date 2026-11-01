@@ -41,9 +41,12 @@ There is no `INTERNET`, no `AD_ID` and no `FOREGROUND_SERVICE_*` type permission
 
 ### Privacy policy
 
-Host `privacy-policy/index.html` at a public URL that isn't geofenced and isn't a PDF, and enter that
-URL. Play also shows it on the listing. The simplest options are GitHub Pages for this repository,
-or any static host.
+URL: **https://neteinstein.github.io/Private-DNS-Changer/privacy-policy/**
+
+`.github/workflows/privacy-policy.yml` publishes `privacy-policy/index.html` there on GitHub Pages
+whenever it changes on `main`. That needs one setting first: *Settings → Pages → Build and
+deployment → Source = GitHub Actions*. Check that the URL opens before you enter it; Play rejects a
+policy URL that doesn't load. The app also links to it from the footer of its main screen.
 
 ### App access
 

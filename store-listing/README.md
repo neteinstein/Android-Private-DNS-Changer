@@ -5,7 +5,7 @@ language). The folder follows the layout of Gradle Play Publisher's `src/main/pl
 it can be wired into the build later (see the end of this file). For now you upload it by hand.
 
 ```
-store/
+store-listing/
 ├── default-language.txt          en-US
 ├── contact-website.txt           https://github.com/neteinstein/Private-DNS-Changer
 ├── listings/en-US/
@@ -19,27 +19,54 @@ store/
 │       └── phone-screenshots/    4 × 1080 × 1920 (9:16), PNG without alpha
 ├── release-notes/en-US/default.txt   "What's new" for the first release (≤ 500)
 ├── privacy-policy/
-│   ├── index.html                Self-contained page to host
-│   └── en-US.md                  Same text in Markdown
+│   ├── index.html                The policy, published at /privacy-policy/ on GitHub Pages
+│   ├── landing.html              Site root on GitHub Pages: links to the policy and the source
+│   └── en-US.md                  Same text as index.html, in Markdown
 ├── play-console/app-content.md   Answers for App content: app access (adb instructions for the
 │                                 reviewer), data safety, content rating, target audience…
 └── scripts/                      Graphics pipeline and the limits checker
 ```
 
-## Before publishing
+## Publishing checklist
 
-These need you and can't be filled in from the repository:
+In the order the Play Console asks. Items marked **you** need the account owner; everything else
+is in this folder.
 
-1. **Contact email.** Play requires a public contact email. Add it in Store settings, and as
-   `contact-email.txt` here if the build is ever wired to Gradle Play Publisher.
-2. **Privacy policy URL.** Host `privacy-policy/index.html` at a public URL (GitHub Pages for this
-   repository works) and enter it in App content → Privacy policy.
-3. **App access instructions.** Paste the reviewer instructions from `play-console/app-content.md`
-   → App access. Without them, a reviewer only sees the setup card and may reject the app as not
-   working.
-4. **First release is a manual upload** of the `.aab` from the GitHub Release (`CI_CD.md` → Play
-   Console). New personal developer accounts also need a 14-day closed test with 12 testers before
-   production.
+1. **Repository setup (you, once):**
+   - Turn on GitHub Pages: *Settings → Pages → Source = GitHub Actions*. Then run the *Privacy
+     policy* workflow (Actions tab → Run workflow), or merge any change to
+     `store-listing/privacy-policy/`. The policy is then at https://neteinstein.github.io/Private-DNS-Changer/privacy-policy/
+   - Add the four signing secrets for the Release workflow (`CI_CD.md` → Secrets and variables).
+2. **Create app:** the name, default language, app or game and free or paid answers are in
+   `play-console/app-content.md` → Create app.
+3. **Store settings:**
+   - Category **Tools**.
+   - Website: `contact-website.txt`.
+   - **Contact email (you):** Play requires a public one. Also save it as `contact-email.txt` here.
+4. **Main store listing:** the title, descriptions, icon, feature graphic and screenshots, using the
+   table below.
+5. **App content:** answer every form from `play-console/app-content.md`:
+   - **Privacy policy:** the URL above.
+   - **App access:** paste the reviewer instructions. Without them, a reviewer only sees the setup
+     card and may reject the app as broken.
+   - **Ads:** no.
+   - **Content rating questionnaire.**
+   - **Target audience:** 18+.
+   - **Data safety:** no data collected.
+   - **Government, financial and health apps:** no.
+   - **Advertising ID:** no.
+6. **First release (you):** download the `.aab` from the latest GitHub Release and upload it by hand
+   to *Testing → Internal testing*, with the release notes from `release-notes/en-US/default.txt`.
+   After that, the Release workflow uploads every new version (`CI_CD.md` → Play Console).
+7. **Production access:** personal developer accounts created after 13 November 2023 must first run
+   a closed test with at least 12 testers for 14 days. Then apply for production in the console.
+
+Not needed for this app:
+
+- **Account deletion URL:** the app has no accounts.
+- **Special permission declarations:** Play has none for `WRITE_SECURE_SETTINGS`. The App access
+  note explains it.
+- **Foreground service declaration:** the app has no typed foreground services.
 
 ## Where each file goes in the Play Console
 
@@ -78,12 +105,12 @@ After a visual change to the app or a new caption:
 
 ```bash
 STORE_LISTING=1 ./gradlew :app:testDebugUnitTest --tests "*StoreListingCaptures*" --rerun
-python3 store/scripts/compose_graphics.py
-python3 store/scripts/check_listing.py
+python3 store-listing/scripts/compose_graphics.py
+python3 store-listing/scripts/check_listing.py
 ```
 
 1. `StoreListingCaptures` (`app/src/test/.../store/`) writes the raw screens, the widget renders and
-   the icon to `store/source/` (git-ignored). It only runs with `STORE_LISTING=1`, so CI skips it.
+   the icon to `store-listing/source/` (git-ignored). It only runs with `STORE_LISTING=1`, so CI skips it.
    `--rerun` stops Gradle from reusing a cached result.
 2. `compose_graphics.py` frames the screens, draws the home screen and the feature graphic, and
    writes everything under `listings/en-US/graphics/`.
@@ -96,7 +123,8 @@ DejaVu Sans otherwise.
 ## Keeping it true
 
 - If a feature, a provider, a user-visible string or a permission changes, update the full
-  description, the privacy policy (both files) and `play-console/app-content.md`.
+  description, the privacy policy (`en-US.md` and `index.html`, with a new date) and
+  `play-console/app-content.md`.
 - The "no data collected" answer and the privacy policy depend on the app having no `INTERNET`
   permission. Adding one means redoing the Data safety form and the policy before that release.
 

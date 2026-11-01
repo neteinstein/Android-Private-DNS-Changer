@@ -70,4 +70,4 @@ details and the secrets to set up.
 ## Play Store
 
 The listing text, graphics, privacy policy and Play Console answers (including the `adb` instructions
-for the app reviewer) are in [`store/`](store/README.md).
+for the app reviewer) are in [`store-listing/`](store-listing/README.md).

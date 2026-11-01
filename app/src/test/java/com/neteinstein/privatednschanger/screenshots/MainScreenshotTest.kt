@@ -1,10 +1,13 @@
 package com.neteinstein.privatednschanger.screenshots
 
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasScrollToNodeAction
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollToNode
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.github.takahirom.roborazzi.captureRoboImage
 import com.neteinstein.privatednschanger.data.PrivateDnsMode
@@ -94,12 +97,18 @@ class MainScreenshotTest {
                     onUseHostname = { calls += "use:$it" },
                     onAddWidget = { calls += "widget" },
                     onAddTile = { calls += "tile" },
+                    onOpenPrivacyPolicy = { calls += "privacy" },
+                    onOpenSource = { calls += "source" },
                 ),
         )
         composeRule.onNodeWithText("Add widget").performClick()
         composeRule.onNodeWithText("Add quick tile").performClick()
         composeRule.onNodeWithText("Quad9").performClick()
         composeRule.onNodeWithText("Off").performClick()
-        assertEquals(listOf("widget", "tile", "use:dns.quad9.net", "toggle"), calls)
+        // The footer sits past the end of the screen in the lazy list; scroll it into composition first.
+        composeRule.onNode(hasScrollToNodeAction()).performScrollToNode(hasText("Privacy policy"))
+        composeRule.onNodeWithText("Privacy policy").performClick()
+        composeRule.onNodeWithText("Source code").performClick()
+        assertEquals(listOf("widget", "tile", "use:dns.quad9.net", "toggle", "privacy", "source"), calls)
     }
 }

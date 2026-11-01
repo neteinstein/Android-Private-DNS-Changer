@@ -4,6 +4,7 @@ import android.app.StatusBarManager
 import android.appwidget.AppWidgetManager
 import android.content.ComponentName
 import android.content.Context
+import android.content.Intent
 import android.graphics.drawable.Icon
 import android.os.Build
 import androidx.compose.foundation.layout.Arrangement
@@ -48,6 +49,7 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -67,6 +69,7 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import androidx.core.net.toUri
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -106,6 +109,8 @@ fun MainScreen(
                 onSetAutomatic = viewModel::setAutomatic,
                 onAddWidget = { requestPinWidget(context) },
                 onAddTile = { requestAddTile(context) },
+                onOpenPrivacyPolicy = { openUrl(context, PRIVACY_POLICY_URL) },
+                onOpenSource = { openUrl(context, SOURCE_URL) },
             ),
         snackbarHostState = snackbar,
         modifier = modifier,
@@ -121,6 +126,8 @@ data class MainActions(
     val onSetAutomatic: () -> Unit = {},
     val onAddWidget: () -> Unit = {},
     val onAddTile: () -> Unit = {},
+    val onOpenPrivacyPolicy: () -> Unit = {},
+    val onOpenSource: () -> Unit = {},
 )
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -232,7 +239,31 @@ fun MainContent(
                     }
                 }
             }
+
+            item {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.Center,
+                ) {
+                    TextButton(onClick = actions.onOpenPrivacyPolicy) { Text("Privacy policy") }
+                    TextButton(onClick = actions.onOpenSource) { Text("Source code") }
+                }
+            }
         }
+    }
+}
+
+/** Published by .github/workflows/privacy-policy.yml from store-listing/privacy-policy/. */
+const val PRIVACY_POLICY_URL = "https://neteinstein.github.io/Private-DNS-Changer/privacy-policy/"
+const val SOURCE_URL = "https://github.com/neteinstein/Private-DNS-Changer"
+
+/** Opens [url] in the browser; the app itself has no network access. */
+private fun openUrl(
+    context: Context,
+    url: String,
+) {
+    runCatching {
+        context.startActivity(Intent(Intent.ACTION_VIEW, url.toUri()).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
     }
 }
 

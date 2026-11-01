@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Turns the raw captures in store/source/ into the files the Play Console takes.
+"""Turns the raw captures in store-listing/source/ into the files the Play Console takes.
 
 The captures come from StoreListingCaptures (app/src/test/.../store/), which renders the real app
 screens and the real Glance widget with Robolectric. This script:
@@ -10,9 +10,9 @@ screens and the real Glance widget with Robolectric. This script:
 - builds the 1024 x 500 feature graphic (no alpha) from the icon and a widget render;
 - copies the 512 x 512 icon.
 
-Output goes to store/listings/<locale>/graphics/, the layout Gradle Play Publisher reads.
+Output goes to store-listing/listings/<locale>/graphics/, the layout Gradle Play Publisher reads.
 Needs Pillow (pip install pillow). Uses Inter if installed, else DejaVu Sans.
-Run from anywhere: python3 store/scripts/compose_graphics.py
+Run from anywhere: python3 store-listing/scripts/compose_graphics.py
 """
 
 from pathlib import Path

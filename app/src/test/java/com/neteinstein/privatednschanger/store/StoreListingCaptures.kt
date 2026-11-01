@@ -38,8 +38,8 @@ import org.robolectric.annotation.GraphicsMode
 import java.io.File
 
 /**
- * Renders the raw material for the Play listing into store/source/ (git-ignored): the real app
- * screens, the real Glance widget and the launcher icon. store/scripts/compose_graphics.py frames
+ * Renders the raw material for the Play listing into store-listing/source/ (git-ignored): the real app
+ * screens, the real Glance widget and the launcher icon. store-listing/scripts/compose_graphics.py frames
  * them into the files the Play Console takes. Only runs with STORE_LISTING=1, so CI skips it:
  *
  *     STORE_LISTING=1 ./gradlew :app:testDebugUnitTest --tests "*StoreListingCaptures*" --rerun
@@ -54,7 +54,7 @@ class StoreListingCaptures {
     private val context: Context = ApplicationProvider.getApplicationContext()
 
     // Tests run with the module as working directory.
-    private val source = File("../store/source")
+    private val source = File("../store-listing/source")
 
     private val command = "adb shell pm grant com.neteinstein.privatednschanger android.permission.WRITE_SECURE_SETTINGS"
 
