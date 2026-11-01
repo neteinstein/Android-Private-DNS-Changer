@@ -26,14 +26,14 @@ class DnsPresetsRepository @Inject constructor(
         BUILT_IN + prefs[KEY_CUSTOM].orEmpty().sorted().map { DnsPreset(it, it, builtIn = false) }
     }
 
-    /** Last hostname used; the quick settings tile re-enables this one. */
-    val lastHost: Flow<String?> = context.dataStore.data.map { it[KEY_LAST_HOST] }
+    /** The pre-configured hostname the widget and quick settings tile switch on. */
+    val toggleHostFlow: Flow<String> =
+        context.dataStore.data.map { it[KEY_TOGGLE_HOST] ?: DEFAULT_HOST }
 
-    suspend fun lastHostOrDefault(): String =
-        lastHost.first() ?: BUILT_IN.first().host
+    suspend fun toggleHost(): String = toggleHostFlow.first()
 
-    suspend fun setLastHost(host: String) {
-        context.dataStore.edit { it[KEY_LAST_HOST] = host }
+    suspend fun setToggleHost(host: String) {
+        context.dataStore.edit { it[KEY_TOGGLE_HOST] = host }
     }
 
     suspend fun addCustom(host: String) {
@@ -47,7 +47,7 @@ class DnsPresetsRepository @Inject constructor(
 
     companion object {
         private val KEY_CUSTOM = stringSetPreferencesKey("custom_hosts")
-        private val KEY_LAST_HOST = stringPreferencesKey("last_host")
+        private val KEY_TOGGLE_HOST = stringPreferencesKey("toggle_host")
 
         val BUILT_IN = listOf(
             DnsPreset("Cloudflare", "one.one.one.one", builtIn = true),
@@ -57,5 +57,6 @@ class DnsPresetsRepository @Inject constructor(
             DnsPreset("AdGuard", "dns.adguard-dns.com", builtIn = true),
             DnsPreset("Mullvad (ad blocking)", "adblock.dns.mullvad.net", builtIn = true),
         )
+        val DEFAULT_HOST = BUILT_IN.first().host
     }
 }

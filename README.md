@@ -1,6 +1,10 @@
 # Private DNS Changer
 
-An Android app that switches the system **Private DNS** setting (Off / Automatic / a provider hostname) without digging through Settings. It also has a **Quick Settings tile** that toggles between Off and your last used provider.
+One-tap on/off for Android's **Private DNS**, set to a provider you choose in advance.
+
+- **Home screen widget:** tap to turn Private DNS on (using your chosen provider) or off.
+- **Quick Settings tile:** the same toggle in the buttons above the notification list.
+- **In-app:** pick the provider (Cloudflare, Google, Quad9, AdGuard, Mullvad or your own hostname, e.g. NextDNS) and use the big on/off switch.
 
 Built with Kotlin, Jetpack Compose (Material 3), Hilt, DataStore and the Gradle Kotlin DSL with a version catalog (AGP 9.5, Kotlin 2.4, Gradle 9.8).
 
@@ -35,9 +39,15 @@ The app writes the hidden `Settings.Global` keys:
 
 It writes the specifier before the mode, so the system never switches to `hostname` mode with an empty host. See `PrivateDnsManager.kt`.
 
-## Quick Settings tile
+## Widget and Quick Settings tile
 
-Add the **Private DNS** tile from the Quick Settings editor. On Android 13+ you can also use the *Add quick settings tile* button in the app. Tapping the tile toggles between Off and the last hostname you used. Long-pressing it opens the app. If the permission hasn't been granted, the tile shows as unavailable and opens the app when tapped.
+1. In the app, tap the provider you want. That's the one the widget and tile turn on.
+2. Add the toggles:
+   - **Widget:** tap *Add widget* in the app, or long-press the home screen → Widgets → Private DNS Changer. It works at 1×1 (icon only) or 2×1 and wider (icon plus status). It can be resized.
+   - **Quick Settings tile:** tap *Add quick tile* in the app, or pull down Quick Settings → edit (pencil) → drag *Private DNS* into the active tiles.
+3. Tap either one to switch between **Off** and **your provider**. Long-pressing the tile opens the app.
+
+If the permission hasn't been granted yet, the widget shows *Setup needed*, the tile shows as unavailable, and tapping either one opens the app.
 
 ## Build
 

@@ -1,6 +1,7 @@
 package com.neteinstein.privatednschanger.ui
 
 import android.app.StatusBarManager
+import android.appwidget.AppWidgetManager
 import android.content.ComponentName
 import android.content.Context
 import android.graphics.drawable.Icon
@@ -20,10 +21,12 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.Dns
+import androidx.compose.material.icons.filled.Shield
+import androidx.compose.material.icons.filled.Tune
+import androidx.compose.material.icons.filled.Widgets
+import androidx.compose.material.icons.outlined.Shield
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -36,6 +39,8 @@ import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.RadioButton
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
@@ -54,6 +59,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.ClipEntry
 import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.platform.LocalContext
@@ -68,6 +74,7 @@ import com.neteinstein.privatednschanger.R
 import com.neteinstein.privatednschanger.data.DnsPreset
 import com.neteinstein.privatednschanger.data.PrivateDnsMode
 import com.neteinstein.privatednschanger.tile.PrivateDnsTileService
+import com.neteinstein.privatednschanger.widget.PrivateDnsWidgetReceiver
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -88,9 +95,7 @@ fun MainScreen(viewModel: MainViewModel = hiltViewModel()) {
         topBar = { TopAppBar(title = { Text("Private DNS") }) },
         snackbarHost = { SnackbarHost(snackbar) },
     ) { padding ->
-        var hostInput by rememberSaveable(state.dns?.specifier) {
-            mutableStateOf(state.dns?.specifier.orEmpty())
-        }
+        var hostInput by rememberSaveable { mutableStateOf("") }
         val enabled = state.hasPermission
 
         LazyColumn(
@@ -103,14 +108,68 @@ fun MainScreen(viewModel: MainViewModel = hiltViewModel()) {
             ),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            item { StatusCard(state) }
-
             if (!state.hasPermission) {
                 item { PermissionCard(state.grantCommand) }
             }
 
+            item { ToggleCard(state, enabled = enabled, onToggle = viewModel::toggle) }
+
+            item { AddShortcutsRow() }
+
             item {
-                SectionTitle("Mode")
+                SectionTitle("Provider for the widget and tile")
+                Text(
+                    "Tap a provider to make it the one the widget and quick settings tile turn on.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            items(state.presets, key = { it.host }) { preset ->
+                PresetRow(
+                    preset = preset,
+                    selected = state.toggleHost == preset.host,
+                    enabled = enabled,
+                    onClick = { viewModel.useHostname(preset.host) },
+                    onDelete = { viewModel.removeCustom(preset.host) },
+                )
+            }
+
+            item {
+                SectionTitle("Custom provider")
+                val valid = viewModel.isValidHostname(hostInput)
+                OutlinedTextField(
+                    value = hostInput,
+                    onValueChange = { hostInput = it.trim() },
+                    modifier = Modifier.fillMaxWidth(),
+                    label = { Text("Hostname, e.g. abc123.dns.nextdns.io") },
+                    singleLine = true,
+                    isError = hostInput.isNotEmpty() && !valid,
+                    supportingText = {
+                        if (hostInput.isNotEmpty() && !valid) Text("Not a valid hostname")
+                    },
+                    keyboardOptions = KeyboardOptions(
+                        keyboardType = KeyboardType.Uri,
+                        imeAction = ImeAction.Done,
+                    ),
+                    keyboardActions = KeyboardActions(onDone = {
+                        if (valid && enabled) {
+                            viewModel.useHostname(hostInput)
+                            hostInput = ""
+                        }
+                    }),
+                )
+                Button(
+                    onClick = {
+                        viewModel.useHostname(hostInput)
+                        hostInput = ""
+                    },
+                    enabled = enabled && valid,
+                    modifier = Modifier.fillMaxWidth(),
+                ) { Text("Add and use") }
+            }
+
+            item {
+                SectionTitle("Advanced: system mode")
                 val selected = state.dns?.mode
                 SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
                     val modes = PrivateDnsMode.entries
@@ -122,63 +181,13 @@ fun MainScreen(viewModel: MainViewModel = hiltViewModel()) {
                                 when (mode) {
                                     PrivateDnsMode.OFF -> viewModel.disable()
                                     PrivateDnsMode.AUTOMATIC -> viewModel.setAutomatic()
-                                    PrivateDnsMode.HOSTNAME ->
-                                        if (viewModel.isValidHostname(hostInput)) {
-                                            viewModel.useHostname(hostInput)
-                                        }
+                                    PrivateDnsMode.HOSTNAME -> viewModel.useHostname(state.toggleHost)
                                 }
                             },
                             shape = SegmentedButtonDefaults.itemShape(index, modes.size),
                         ) { Text(mode.label) }
                     }
                 }
-            }
-
-            item {
-                SectionTitle("Provider hostname")
-                val valid = viewModel.isValidHostname(hostInput)
-                OutlinedTextField(
-                    value = hostInput,
-                    onValueChange = { hostInput = it.trim() },
-                    modifier = Modifier.fillMaxWidth(),
-                    label = { Text("e.g. dns.google") },
-                    singleLine = true,
-                    isError = hostInput.isNotEmpty() && !valid,
-                    supportingText = {
-                        if (hostInput.isNotEmpty() && !valid) Text("Not a valid hostname")
-                    },
-                    keyboardOptions = KeyboardOptions(
-                        keyboardType = KeyboardType.Uri,
-                        imeAction = ImeAction.Done,
-                    ),
-                    keyboardActions = KeyboardActions(onDone = {
-                        if (valid && enabled) viewModel.useHostname(hostInput)
-                    }),
-                )
-                Button(
-                    onClick = { viewModel.useHostname(hostInput) },
-                    enabled = enabled && valid,
-                    modifier = Modifier.fillMaxWidth(),
-                ) { Text("Use this hostname") }
-            }
-
-            item { SectionTitle("Providers") }
-            items(state.presets, key = { it.host }) { preset ->
-                PresetRow(
-                    preset = preset,
-                    active = state.dns?.mode == PrivateDnsMode.HOSTNAME &&
-                        state.dns?.specifier == preset.host,
-                    enabled = enabled,
-                    onClick = {
-                        hostInput = preset.host
-                        viewModel.useHostname(preset.host)
-                    },
-                    onDelete = { viewModel.removeCustom(preset.host) },
-                )
-            }
-
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                item { AddTileButton() }
             }
         }
     }
@@ -202,37 +211,84 @@ private fun SectionTitle(text: String) {
 }
 
 @Composable
-private fun StatusCard(state: MainUiState) {
+private fun ToggleCard(state: MainUiState, enabled: Boolean, onToggle: () -> Unit) {
     val dns = state.dns
     Card(
+        onClick = onToggle,
+        enabled = enabled,
         colors = CardDefaults.cardColors(
-            containerColor = if (dns?.mode == PrivateDnsMode.OFF) {
-                MaterialTheme.colorScheme.surfaceVariant
-            } else {
+            containerColor = if (state.isOn) {
                 MaterialTheme.colorScheme.primaryContainer
+            } else {
+                MaterialTheme.colorScheme.surfaceVariant
             },
         ),
     ) {
         Row(
             Modifier
                 .fillMaxWidth()
-                .padding(16.dp),
+                .padding(20.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Icon(Icons.Filled.Dns, contentDescription = null, modifier = Modifier.size(36.dp))
+            Icon(
+                if (state.isOn) Icons.Filled.Shield else Icons.Outlined.Shield,
+                contentDescription = null,
+                modifier = Modifier.size(40.dp),
+            )
             Spacer(Modifier.size(16.dp))
-            Column {
-                Text("Current setting", style = MaterialTheme.typography.labelMedium)
+            Column(Modifier.weight(1f)) {
                 Text(
-                    when (dns?.mode) {
-                        null -> "…"
-                        PrivateDnsMode.HOSTNAME -> dns.specifier ?: "Hostname (not set)"
-                        else -> dns.mode.label
+                    when {
+                        dns == null -> "…"
+                        state.isOn -> "On"
+                        dns.mode == PrivateDnsMode.AUTOMATIC -> "Automatic"
+                        else -> "Off"
                     },
-                    style = MaterialTheme.typography.titleLarge,
+                    style = MaterialTheme.typography.headlineSmall,
+                )
+                Text(
+                    if (state.isOn) dns?.specifier.orEmpty() else "Turns on: ${state.toggleHost}",
+                    style = MaterialTheme.typography.bodyMedium,
                 )
             }
+            Switch(checked = state.isOn, onCheckedChange = { onToggle() }, enabled = enabled)
         }
+    }
+}
+
+@Composable
+private fun AddShortcutsRow() {
+    val context = LocalContext.current
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        OutlinedButton(
+            onClick = { requestPinWidget(context) },
+            modifier = Modifier.weight(1f),
+        ) {
+            Icon(Icons.Filled.Widgets, contentDescription = null)
+            Spacer(Modifier.size(8.dp))
+            Text("Add widget")
+        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            OutlinedButton(
+                onClick = { requestAddTile(context) },
+                modifier = Modifier.weight(1f),
+            ) {
+                Icon(Icons.Filled.Tune, contentDescription = null)
+                Spacer(Modifier.size(8.dp))
+                Text("Add quick tile")
+            }
+        }
+    }
+}
+
+private fun requestPinWidget(context: Context) {
+    val manager = AppWidgetManager.getInstance(context)
+    if (manager.isRequestPinAppWidgetSupported) {
+        manager.requestPinAppWidget(
+            ComponentName(context, PrivateDnsWidgetReceiver::class.java),
+            null,
+            null,
+        )
     }
 }
 
@@ -290,7 +346,7 @@ private fun PermissionCard(command: String) {
 @Composable
 private fun PresetRow(
     preset: DnsPreset,
-    active: Boolean,
+    selected: Boolean,
     enabled: Boolean,
     onClick: () -> Unit,
     onDelete: () -> Unit,
@@ -303,10 +359,8 @@ private fun PresetRow(
             } else {
                 null
             },
-            leadingContent = if (active) {
-                { Icon(Icons.Filled.CheckCircle, contentDescription = "Active") }
-            } else {
-                null
+            leadingContent = {
+                RadioButton(selected = selected, onClick = null, enabled = enabled)
             },
             trailingContent = if (!preset.builtIn) {
                 {
@@ -317,18 +371,9 @@ private fun PresetRow(
             } else {
                 null
             },
-            colors = ListItemDefaults.colors(containerColor = androidx.compose.ui.graphics.Color.Transparent),
+            colors = ListItemDefaults.colors(containerColor = Color.Transparent),
         )
     }
-}
-
-@Composable
-private fun AddTileButton() {
-    val context = LocalContext.current
-    OutlinedButton(
-        onClick = { requestAddTile(context) },
-        modifier = Modifier.fillMaxWidth(),
-    ) { Text("Add quick settings tile") }
 }
 
 private fun requestAddTile(context: Context) {
