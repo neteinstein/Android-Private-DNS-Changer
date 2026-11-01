@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Privacy policy: Private DNS Changer</title>
+<style>
+  :root { color-scheme: light dark; --ink: #1a1c1e; --muted: #43474e; --bg: #fdfcff; --accent: #1b5e9e; }
+  @media (prefers-color-scheme: dark) { :root { --ink: #e3e2e6; --muted: #c3c6cf; --bg: #1a1c1e; --accent: #9fcaff; } }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 720px; margin: 0 auto; padding: 32px 16px 64px; }
+  h1 { font-size: 1.8rem; line-height: 1.25; }
+  h2 { font-size: 1.2rem; margin-top: 2rem; color: var(--accent); }
+  code { font-size: 0.9em; overflow-wrap: anywhere; }
+  a { color: var(--accent); overflow-wrap: anywhere; }
+  em:first-child { color: var(--muted); }
+</style>
+</head>
+<body>
+<main>
+<h1>Privacy policy: Private DNS Changer</h1>
+
+<p><em>Last updated: 1 November 2026</em></p>
+
+<p>Private DNS Changer (&quot;the app&quot;) is an open-source Android app that turns the system&#x27;s Private DNS setting on and off. This policy explains what the app does with data. In short: **it collects nothing, and it cannot send anything off your device.**</p>
+
+<h2>What the app stores</h2>
+
+<p>On your device only, in the app&#x27;s private storage:</p>
+
+<ul>
+<li>the DNS provider hostname you chose for the widget and Quick Settings tile;</li>
+<li>any custom provider hostnames you added.</li>
+</ul>
+
+<p>The app also reads and writes two Android system settings, <code>private_dns_mode</code> and <code>private_dns_specifier</code>. These are the same settings that <em>Settings → Network → Private DNS</em> changes.</p>
+
+<h2>What the app collects or shares</h2>
+
+<p>Nothing. The app has no internet permission, so it cannot transmit data. It contains no analytics, crash reporting, advertising or sign-in SDKs. It does not use an advertising ID, and it does not have accounts.</p>
+
+<h2>Your DNS queries</h2>
+
+<p>When Private DNS is on, Android sends your device&#x27;s DNS queries to the provider you chose (for example Cloudflare, Google, Quad9, AdGuard, Mullvad or NextDNS). That traffic goes directly from Android to the provider. It never passes through the app or its developer. Each provider&#x27;s own privacy policy applies to it.</p>
+
+<h2>Permissions</h2>
+
+<ul>
+<li><code>WRITE_SECURE_SETTINGS</code>: needed to change Private DNS. You grant it yourself, once, with an <code>adb</code> command; the app cannot grant it to itself.</li>
+<li><code>WAKE_LOCK</code>, <code>ACCESS_NETWORK_STATE</code>, <code>RECEIVE_BOOT_COMPLETED</code>, <code>FOREGROUND_SERVICE</code>: added by Android&#x27;s WorkManager library, which the home screen widget framework (Jetpack Glance) uses to update the widget. They do not give the app network access.</li>
+</ul>
+
+<h2>Backups</h2>
+
+<p>Android may include the app&#x27;s settings (your chosen hostnames) in your device&#x27;s own backup to your Google Account, under Google&#x27;s terms. The developer never receives this backup.</p>
+
+<h2>Children</h2>
+
+<p>The app is not directed at children and collects no data from anyone.</p>
+
+<h2>Changes and contact</h2>
+
+<p>If this policy changes, the new version will be published at the same address with a new date. Questions: open an issue at <a href="https://github.com/neteinstein/Private-DNS-Changer/issues">https://github.com/neteinstein/Private-DNS-Changer/issues</a>.</p>
+</main>
+</body>
+</html>

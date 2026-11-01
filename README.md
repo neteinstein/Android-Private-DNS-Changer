@@ -66,3 +66,8 @@ PR checks (ktlint + Android Lint, debug build, minified release with an obfuscat
 screenshot tests, coverage), signed releases from `main` to GitHub Releases and optionally the Play
 Console, a Conventional Commits PR-title check and Dependabot. See [CI_CD.md](CI_CD.md) for the
 details and the secrets to set up.
+
+## Play Store
+
+The listing text, graphics, privacy policy and Play Console answers (including the `adb` instructions
+for the app reviewer) are in [`store/`](store/README.md).

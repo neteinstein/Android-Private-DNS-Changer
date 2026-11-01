@@ -86,7 +86,7 @@ class PrivateDnsWidget : GlanceAppWidget() {
 }
 
 @Composable
-private fun WidgetContent(
+internal fun WidgetContent(
     hasPermission: Boolean,
     on: Boolean,
     host: String?,

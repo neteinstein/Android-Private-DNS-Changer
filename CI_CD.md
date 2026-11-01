@@ -97,7 +97,8 @@ Keep `release.keystore` and its passwords somewhere safe outside the repository.
 The Play Developer API can only update an app that already has one release, so the **first
 upload is manual**: download the `.aab` from the GitHub Release and upload it under Play Console →
 the app → Testing or Production → Create release. Every release after that is automated by
-`publishReleaseBundle`.
+`publishReleaseBundle`. The listing text, graphics, privacy policy and App content answers are in
+[`store/`](store/README.md); the privacy policy still has to be hosted at a public URL.
 
 Note that `WRITE_SECURE_SETTINGS` is a signature|privileged|development permission: Play accepts
 apps that declare it, but users still have to grant it with `adb` as described in the README.

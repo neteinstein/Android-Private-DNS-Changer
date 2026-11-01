@@ -1,0 +1,1 @@
+Turn Private DNS on and off in one tap, from a widget or Quick Settings.
