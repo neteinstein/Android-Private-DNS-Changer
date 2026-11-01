@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name">Private DNS Changer</string>
+    <string name="tile_label">Private DNS</string>
+</resources>
