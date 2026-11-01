@@ -1,0 +1,7 @@
+<resources>
+    <string name="app_name">Private DNS Changer</string>
+    <string name="tile_label">Private DNS</string>
+    <string name="setup_needed">Setup needed</string>
+    <string name="off_tap_for">Off · tap for %1$s</string>
+    <string name="widget_description">Turn your Private DNS on or off with one tap</string>
+</resources>

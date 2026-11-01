@@ -1,0 +1,111 @@
+package com.neteinstein.privatednschanger.ui
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.neteinstein.privatednschanger.data.DnsPreset
+import com.neteinstein.privatednschanger.data.DnsPresetsRepository
+import com.neteinstein.privatednschanger.data.PrivateDnsManager
+import com.neteinstein.privatednschanger.data.PrivateDnsMode
+import com.neteinstein.privatednschanger.data.PrivateDnsState
+import com.neteinstein.privatednschanger.data.PrivateDnsToggle
+import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asSharedFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
+import javax.inject.Inject
+
+data class MainUiState(
+    val hasPermission: Boolean = false,
+    val grantCommand: String = "",
+    val dns: PrivateDnsState? = null,
+    val toggleHost: String = DnsPresetsRepository.DEFAULT_HOST,
+    val presets: List<DnsPreset> = DnsPresetsRepository.BUILT_IN,
+) {
+    val isOn: Boolean get() = dns?.mode == PrivateDnsMode.HOSTNAME
+}
+
+@HiltViewModel
+class MainViewModel @Inject constructor(
+    private val dnsManager: PrivateDnsManager,
+    private val presetsRepository: DnsPresetsRepository,
+    private val toggle: PrivateDnsToggle,
+) : ViewModel() {
+
+    private val hasPermission = MutableStateFlow(dnsManager.hasPermission())
+
+    private val _messages = MutableSharedFlow<String>(extraBufferCapacity = 1)
+    val messages: SharedFlow<String> = _messages.asSharedFlow()
+
+    val uiState: StateFlow<MainUiState> = combine(
+        hasPermission,
+        dnsManager.observeState(),
+        presetsRepository.toggleHostFlow,
+        presetsRepository.presets,
+    ) { granted, dns, toggleHost, presets ->
+        MainUiState(granted, dnsManager.grantCommand, dns, toggleHost, presets)
+    }.stateIn(
+        viewModelScope,
+        SharingStarted.WhileSubscribed(5_000),
+        MainUiState(grantCommand = dnsManager.grantCommand),
+    )
+
+    init {
+        // Keep the widget and tile in sync with changes made anywhere while the app is open,
+        // including from the system Settings screen.
+        dnsManager.observeState()
+            .distinctUntilChanged()
+            .drop(1)
+            .onEach { toggle.refreshSurfaces() }
+            .launchIn(viewModelScope)
+    }
+
+    /** Call on resume: the permission may have been granted via ADB while the app was open. */
+    fun refreshPermission() {
+        val granted = dnsManager.hasPermission()
+        if (granted != hasPermission.value) {
+            hasPermission.value = granted
+            viewModelScope.launch { toggle.refreshSurfaces() }
+        }
+    }
+
+    /** Makes [host] the widget/tile hostname and switches Private DNS to it. */
+    fun useHostname(host: String) = viewModelScope.launch {
+        val trimmed = host.trim()
+        presetsRepository.setToggleHost(trimmed)
+        presetsRepository.addCustom(trimmed)
+        dnsManager.setHostname(trimmed).report("Private DNS set to $trimmed")
+    }
+
+    fun toggle() = viewModelScope.launch {
+        val wasOn = toggle.isOn()
+        toggle.toggle().report(if (wasOn) "Private DNS turned off" else "Private DNS turned on")
+    }
+
+    fun setAutomatic() = dnsManager.setAutomatic().report("Private DNS set to Automatic")
+
+    fun disable() = dnsManager.disable().report("Private DNS turned off")
+
+    fun removeCustom(host: String) = viewModelScope.launch {
+        presetsRepository.removeCustom(host)
+        if (uiState.value.toggleHost == host) {
+            presetsRepository.setToggleHost(DnsPresetsRepository.DEFAULT_HOST)
+        }
+    }
+
+    fun isValidHostname(host: String) = PrivateDnsManager.isValidHostname(host.trim())
+
+    private fun Result<Unit>.report(success: String) {
+        refreshPermission()
+        _messages.tryEmit(fold({ success }, { it.message ?: "Failed to change Private DNS" }))
+    }
+}
