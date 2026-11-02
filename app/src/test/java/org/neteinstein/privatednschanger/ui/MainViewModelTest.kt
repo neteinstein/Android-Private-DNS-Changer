@@ -93,6 +93,30 @@ class MainViewModelTest {
     }
 
     @Test
+    fun `removing the selected custom host that is in use switches Private DNS to the default`() {
+        viewModel.useHostname("abc.dns.nextdns.io")
+        eventually { manager.currentState().specifier == "abc.dns.nextdns.io" }
+
+        viewModel.removeCustom("abc.dns.nextdns.io")
+
+        eventually { manager.currentState().specifier == DnsPresetsRepository.DEFAULT_HOST }
+        assertEquals(PrivateDnsMode.HOSTNAME, manager.currentState().mode)
+        eventually { messages.lastOrNull() == "Private DNS set to ${DnsPresetsRepository.DEFAULT_HOST}" }
+    }
+
+    @Test
+    fun `removing the selected custom host while Private DNS is off leaves it off`() {
+        viewModel.useHostname("abc.dns.nextdns.io")
+        eventually { manager.currentState().specifier == "abc.dns.nextdns.io" }
+        viewModel.disable()
+
+        viewModel.removeCustom("abc.dns.nextdns.io")
+
+        eventually { viewModel.uiState.value.toggleHost == DnsPresetsRepository.DEFAULT_HOST }
+        assertEquals(PrivateDnsMode.OFF, manager.currentState().mode)
+    }
+
+    @Test
     fun `toggle, disable and automatic change the mode`() {
         viewModel.toggle()
         eventually { manager.currentState().mode == PrivateDnsMode.HOSTNAME }
