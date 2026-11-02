@@ -1,0 +1,1 @@
+Private DNS is five taps deep in Android settings. So I made it one. One ADB command to grant it, then a widget, a quick tile or the big switch flips Private DNS between Off and Cloudflare, Google, Quad9, AdGuard, Mullvad or your own host. Free and open source.
