@@ -1,0 +1,114 @@
+package org.neteinstein.privatednschanger.screenshots
+
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasScrollToNodeAction
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollToNode
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.github.takahirom.roborazzi.captureRoboImage
+import org.junit.Assert.assertEquals
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.neteinstein.privatednschanger.data.PrivateDnsMode
+import org.neteinstein.privatednschanger.data.PrivateDnsState
+import org.neteinstein.privatednschanger.ui.MainActions
+import org.neteinstein.privatednschanger.ui.MainContent
+import org.neteinstein.privatednschanger.ui.MainUiState
+import org.neteinstein.privatednschanger.ui.theme.PrivateDnsTheme
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+
+/** The main screen on a 360 dp phone; goldens live in app/src/test/screenshots. */
+@RunWith(AndroidJUnit4::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(sdk = [36], qualifiers = "w360dp-h800dp-xxhdpi")
+class MainScreenshotTest {
+    @get:Rule
+    val composeRule = createComposeRule()
+
+    private val command = "adb shell pm grant org.neteinstein.privatednschanger android.permission.WRITE_SECURE_SETTINGS"
+
+    private fun show(
+        state: MainUiState,
+        dark: Boolean = false,
+        actions: MainActions = MainActions(),
+    ) {
+        composeRule.setContent {
+            PrivateDnsTheme(darkTheme = dark, dynamicColor = false) {
+                MainContent(state = state, actions = actions, canAddTile = true)
+            }
+        }
+    }
+
+    @Test
+    fun on() {
+        show(
+            MainUiState(
+                hasPermission = true,
+                grantCommand = command,
+                dns = PrivateDnsState(PrivateDnsMode.HOSTNAME, "dns.google"),
+                toggleHost = "dns.google",
+            ),
+        )
+        composeRule.onNodeWithText("On").assertIsDisplayed()
+        composeRule.onRoot().captureRoboImage("src/test/screenshots/main_on.png")
+    }
+
+    @Test
+    fun offDark() {
+        show(
+            MainUiState(
+                hasPermission = true,
+                grantCommand = command,
+                dns = PrivateDnsState(PrivateDnsMode.OFF, "dns.google"),
+                toggleHost = "one.one.one.one",
+            ),
+            dark = true,
+        )
+        composeRule.onNodeWithText("Turns on: one.one.one.one").assertIsDisplayed()
+        composeRule.onRoot().captureRoboImage("src/test/screenshots/main_off_dark.png")
+    }
+
+    @Test
+    fun permissionMissing() {
+        show(MainUiState(hasPermission = false, grantCommand = command, dns = PrivateDnsState(PrivateDnsMode.OFF, null)))
+        composeRule.onNodeWithText("Permission required").assertIsDisplayed()
+        composeRule.onNodeWithText(command).assertIsDisplayed()
+        composeRule.onRoot().captureRoboImage("src/test/screenshots/main_permission_missing.png")
+    }
+
+    @Test
+    fun actionsAreWired() {
+        val calls = mutableListOf<String>()
+        show(
+            MainUiState(
+                hasPermission = true,
+                grantCommand = command,
+                dns = PrivateDnsState(PrivateDnsMode.OFF, null),
+            ),
+            actions =
+                MainActions(
+                    onToggle = { calls += "toggle" },
+                    onUseHostname = { calls += "use:$it" },
+                    onAddWidget = { calls += "widget" },
+                    onAddTile = { calls += "tile" },
+                    onOpenPrivacyPolicy = { calls += "privacy" },
+                    onOpenSource = { calls += "source" },
+                ),
+        )
+        composeRule.onNodeWithText("Add widget").performClick()
+        composeRule.onNodeWithText("Add quick tile").performClick()
+        composeRule.onNodeWithText("Quad9").performClick()
+        composeRule.onNodeWithText("Off").performClick()
+        // The footer sits past the end of the screen in the lazy list; scroll it into composition first.
+        composeRule.onNode(hasScrollToNodeAction()).performScrollToNode(hasText("Privacy policy"))
+        composeRule.onNodeWithText("Privacy policy").performClick()
+        composeRule.onNodeWithText("Source code").performClick()
+        assertEquals(listOf("widget", "tile", "use:dns.quad9.net", "toggle", "privacy", "source"), calls)
+    }
+}

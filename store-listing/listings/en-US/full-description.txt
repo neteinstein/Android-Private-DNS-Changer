@@ -3,7 +3,7 @@ Turn Android's Private DNS on and off with one tap, using the provider you chose
 ★ Before you install: one-time setup with a computer ★
 Android only lets an app change Private DNS if it holds the WRITE_SECURE_SETTINGS permission, and that permission cannot be granted from the phone's own settings. You grant it once over USB debugging with this command:
 
-adb shell pm grant com.neteinstein.privatednschanger android.permission.WRITE_SECURE_SETTINGS
+adb shell pm grant org.neteinstein.privatednschanger android.permission.WRITE_SECURE_SETTINGS
 
 The app shows the command with a copy button. The grant survives reboots and app updates; it is only lost if you uninstall the app or clear its data. No computer? On Android 11 and later you can use Wireless debugging from a terminal app on the phone, or grant it with Shizuku. On Xiaomi / MIUI / HyperOS, also turn on "USB debugging (Security settings)" in Developer options.
 

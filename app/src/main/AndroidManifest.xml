@@ -2,7 +2,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
-    <!-- Must be granted via ADB: adb shell pm grant com.neteinstein.privatednschanger android.permission.WRITE_SECURE_SETTINGS -->
+    <!-- Must be granted via ADB: adb shell pm grant org.neteinstein.privatednschanger android.permission.WRITE_SECURE_SETTINGS -->
     <uses-permission
         android:name="android.permission.WRITE_SECURE_SETTINGS"
         tools:ignore="ProtectedPermissions" />

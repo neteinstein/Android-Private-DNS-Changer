@@ -15,14 +15,14 @@ kotlin {
 }
 
 android {
-    namespace = "com.neteinstein.privatednschanger"
+    namespace = "org.neteinstein.privatednschanger"
     compileSdk =
         libs.versions.android.compileSdk
             .get()
             .toInt()
 
     defaultConfig {
-        applicationId = "com.neteinstein.privatednschanger"
+        applicationId = "org.neteinstein.privatednschanger"
         // Private DNS exists since Android 9; the quick settings tile APIs used need 29+.
         minSdk =
             libs.versions.android.minSdk
@@ -159,10 +159,10 @@ kover {
                     "*_Impl",
                     "dagger.hilt.*",
                     "hilt_aggregated_deps.*",
-                    "com.neteinstein.privatednschanger.DaggerPrivateDnsApp_HiltComponents_SingletonC*",
-                    "com.neteinstein.privatednschanger.PrivateDnsApp_HiltComponents*",
-                    "com.neteinstein.privatednschanger.BuildConfig",
-                    "com.neteinstein.privatednschanger.ComposableSingletons*",
+                    "org.neteinstein.privatednschanger.DaggerPrivateDnsApp_HiltComponents_SingletonC*",
+                    "org.neteinstein.privatednschanger.PrivateDnsApp_HiltComponents*",
+                    "org.neteinstein.privatednschanger.BuildConfig",
+                    "org.neteinstein.privatednschanger.ComposableSingletons*",
                     "*ComposableSingletons*",
                 )
             }
