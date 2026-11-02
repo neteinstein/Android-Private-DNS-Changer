@@ -1,0 +1,135 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+*{box-sizing:border-box;margin:0}
+html,body{width:1080px;height:1920px;overflow:hidden;background:#0a1018;font-family:Inter,sans-serif;color:#eaf2ff}
+.bg{position:absolute;inset:0;background:radial-gradient(900px 900px at 80% 8%,#1b3f6e55,transparent),radial-gradient(900px 900px at 10% 95%,#1b5e9e44,transparent),#0a1018}
+.s{position:absolute;inset:0;opacity:0}
+.big{font-weight:800;font-size:112px;line-height:1.05;letter-spacing:-3px}
+.acc{color:#9fcaff}
+.abs{position:absolute}
+.crumb{position:absolute;left:90px;font-size:50px;font-weight:600;color:#9fb4d0;padding:26px 36px;border-radius:26px;background:#ffffff0f;border:2px solid #ffffff18}
+.term{position:absolute;left:60px;top:480px;width:960px;height:640px;background:#05080d;border-radius:32px;border:2px solid #ffffff22;box-shadow:0 40px 120px #000a;overflow:hidden}
+.bar{height:78px;background:#141c28;display:flex;align-items:center;gap:16px;padding:0 30px;font-size:28px;color:#8aa0bd}
+.dot{width:24px;height:24px;border-radius:50%}
+.code{font-family:'DejaVu Sans Mono',monospace;font-size:40px;line-height:1.5;padding:44px 44px;color:#d6e4f7;word-break:break-all}
+.cur{display:inline-block;width:22px;height:44px;background:#9fcaff;vertical-align:-8px;margin-left:4px}
+.phone{position:absolute;left:150px;top:210px;width:780px;height:1500px;border-radius:84px;background:#12161c;border:14px solid #2a313b;box-shadow:0 60px 140px #000b;overflow:hidden}
+.appbar{height:150px;padding:78px 40px 0;font-size:46px;font-weight:600;color:#e3e8f0;background:#12161c}
+.card{margin:24px 30px;border-radius:40px;padding:36px;display:flex;align-items:center;gap:28px}
+.sw{width:128px;height:72px;border-radius:36px;position:relative;flex:none}
+.sw i{position:absolute;top:50%;width:48px;height:48px;border-radius:50%;margin-top:-24px}
+.row{margin:0 30px;padding:26px 24px;display:flex;align-items:center;gap:22px;border-radius:28px;font-size:36px}
+.row small{display:block;font-family:'DejaVu Sans Mono',monospace;font-size:27px;color:#97a6ba;margin-top:4px}
+.rad{width:44px;height:44px;border-radius:50%;border:5px solid #8b97a8;flex:none}
+.cap{position:absolute;left:0;right:0;text-align:center;font-size:62px;font-weight:700;letter-spacing:-1px}
+.tap{position:absolute;width:130px;height:130px;border-radius:50%;background:#9fcaff55;border:4px solid #9fcaffcc;margin:-65px 0 0 -65px;opacity:0}
+.sec{font-size:30px;color:#9fcaff;font-weight:600;margin:26px 54px 10px}
+</style></head><body><div class="bg"></div>
+
+<!-- S1 hook -->
+<div class="s" id="s1">
+ <div class="abs big" style="left:90px;top:420px;width:900px"><span id="h1a">Private DNS</span><br><span class="acc" id="h1b">is buried.</span></div>
+ <div class="crumb" id="c1" style="top:880px">Settings</div>
+ <div class="crumb" id="c2" style="top:1020px">Network &amp; internet</div>
+ <div class="crumb" id="c3" style="top:1160px">Advanced</div>
+ <div class="crumb" id="c4" style="top:1300px">Private DNS</div>
+ <div class="crumb" id="c5" style="top:1440px;background:#9fcaff22;color:#cfe5ff;border-color:#9fcaff66">Type a hostname…</div>
+</div>
+
+<!-- S2 terminal -->
+<div class="s" id="s2">
+ <div class="abs big" style="left:90px;top:190px;width:900px;font-size:96px">Grant it <span class="acc">once</span>.</div>
+ <div class="abs" style="left:90px;top:330px;font-size:40px;color:#9fb4d0" id="s2sub">One ADB command. Survives reboots.</div>
+ <div class="term"><div class="bar"><div class="dot" style="background:#ff5f57"></div><div class="dot" style="background:#febc2e"></div><div class="dot" style="background:#28c840"></div><span style="margin-left:16px">Terminal — adb</span></div>
+ <div class="code"><span style="color:#6fd08c">~</span> <span style="color:#9fb4d0">$</span> <span id="cmd"></span><span class="cur" id="cur"></span><div id="out" style="color:#6fd08c;margin-top:30px;opacity:0">✓ granted WRITE_SECURE_SETTINGS</div></div></div>
+ <div class="cap" id="s2cap" style="top:1260px;opacity:0;color:#9fcaff">Now it works.</div>
+</div>
+
+<!-- S3 app -->
+<div class="s" id="s3">
+ <div class="phone">
+  <div class="appbar">Private DNS</div>
+  <div class="card" id="tcard"><svg width="84" height="84" viewBox="0 0 24 24"><path id="shield" d="M12,1L3,5v6c0,5.55 3.84,10.74 9,12 5.16,-1.26 9,-6.45 9,-12V5l-9,-4z" fill="none" stroke="#c8d2e0" stroke-width="1.6"/></svg>
+   <div style="flex:1"><div id="tstat" style="font-size:54px;font-weight:600">Off</div><div id="thost" style="font-size:30px;margin-top:6px">Turns on: one.one.one.one</div></div>
+   <div class="sw" id="sw"><i id="swi"></i></div></div>
+  <div class="sec">Provider for the widget and tile</div>
+  <div id="rows"></div>
+ </div>
+ <div class="tap" id="tap3"></div>
+ <div class="cap" id="s3cap" style="top:1760px;opacity:0">One tap. <span class="acc">Any provider.</span></div>
+</div>
+
+<!-- S4 widget + tile -->
+<div class="s" id="s4">
+ <div class="abs big" style="left:90px;top:230px;width:900px;font-size:100px">On your <span class="acc">home screen</span>.<br>In your <span class="acc">quick tiles</span>.</div>
+ <div class="abs" id="tile" style="left:90px;top:760px;width:440px;height:170px;border-radius:85px;display:flex;align-items:center;gap:22px;padding:0 36px"><svg width="64" height="64" viewBox="0 0 24 24"><path d="M12,1L3,5v6c0,5.55 3.84,10.74 9,12 5.16,-1.26 9,-6.45 9,-12V5l-9,-4z" fill="currentColor"/></svg><div><div style="font-size:36px;font-weight:600">Private DNS</div><div id="tilest" style="font-size:28px"></div></div></div>
+ <div class="abs" id="widget" style="left:90px;top:1040px;width:900px;height:240px;border-radius:56px;display:flex;align-items:center;gap:36px;padding:0 52px"><svg width="110" height="110" viewBox="0 0 24 24"><path id="wsh" d="M12,1L3,5v6c0,5.55 3.84,10.74 9,12 5.16,-1.26 9,-6.45 9,-12V5l-9,-4z" fill="currentColor"/></svg><div><div id="wst" style="font-size:62px;font-weight:700">Off</div><div id="wsub" style="font-size:36px;margin-top:6px"></div></div></div>
+ <div class="tap" id="tap4"></div>
+ <div class="abs" style="left:90px;top:1380px;font-size:44px;color:#9fb4d0;line-height:1.4">Same toggle, no app to open.<br>Long-press the tile to jump in.</div>
+</div>
+
+<!-- S5 outro -->
+<div class="s" id="s5">
+ <div class="abs" style="left:390px;top:420px;width:300px;height:300px;border-radius:84px;background:#1b5e9e;display:flex;align-items:center;justify-content:center;box-shadow:0 30px 100px #1b5e9e88"><svg width="190" height="190" viewBox="0 0 24 24"><path fill="#fff" d="M12,1L3,5v6c0,5.55 3.84,10.74 9,12 5.16,-1.26 9,-6.45 9,-12V5l-9,-4zM12,11.99h7c-0.53,4.12 -3.28,7.79 -7,8.94V12H5V6.3l7,-3.11v8.8z"/></svg></div>
+ <div class="abs big" style="left:0;right:0;top:810px;text-align:center;font-size:104px">Private DNS<br><span class="acc">Changer</span></div>
+ <div class="abs" style="left:0;right:0;top:1150px;text-align:center;font-size:54px;font-weight:600;color:#cfe0f7">One tap on. One tap off.</div>
+ <div class="abs" style="left:60px;right:60px;top:1300px;border-radius:28px;background:#05080d;border:2px solid #ffffff22;padding:34px 36px;font-family:'DejaVu Sans Mono',monospace;font-size:27px;line-height:1.55;color:#d6e4f7;word-break:break-all"><span style="color:#9fb4d0">$</span> adb shell pm grant org.neteinstein.privatednschanger android.permission.WRITE_SECURE_SETTINGS</div>
+ <div class="abs" style="left:0;right:0;top:1560px;text-align:center;font-size:40px;color:#9fb4d0">Free · Open source · Android</div>
+</div>
+
+<script>
+const CMD="adb shell pm grant org.neteinstein.privatednschanger android.permission.WRITE_SECURE_SETTINGS";
+const P=[["Cloudflare","one.one.one.one"],["Cloudflare (malware blocking)","security.cloudflare-dns.com"],["Google","dns.google"],["Quad9","dns.quad9.net"],["AdGuard","dns.adguard-dns.com"],["Mullvad (ad blocking)","adblock.dns.mullvad.net"]];
+document.getElementById('rows').innerHTML=P.map((p,i)=>`<div class="row" id="r${i}"><div class="rad" id="rd${i}"></div><div>${p[0]}<small>${p[1]}</small></div></div>`).join('');
+const $=id=>document.getElementById(id);
+const cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
+const ease=x=>1-Math.pow(1-cl(x),3);
+const seg=(t,a,b)=>cl((t-a)/(b-a));
+// fade scene with in/out
+function vis(el,t,a,b,fi=.35,fo=.3){const o=Math.min(seg(t,a,a+fi),1-seg(t,b-fo,b));el.style.opacity=o;el.style.display=o>0?'block':'none';return o}
+function pop(el,t,a,dy=40,d=.45){const p=ease(seg(t,a,a+d));el.style.opacity=p;el.style.transform=`translateY(${(1-p)*dy}px)`}
+function tapAt(el,x,y,t,a){const p=seg(t,a,a+.45);el.style.left=x+'px';el.style.top=y+'px';el.style.opacity=p>0&&p<1?Math.sin(p*Math.PI):0;el.style.transform=`scale(${.6+p*.8})`}
+function render(t){
+ // S1 0-3
+ vis($('s1'),t,0,3,.01,.25);
+ pop($('h1a'),t,.1);pop($('h1b'),t,.5);
+ ['c1','c2','c3','c4','c5'].forEach((id,i)=>pop($(id),t,1+i*.25,50,.3));
+ // S2 3-9.5
+ vis($('s2'),t,3,9.5,.3,.3);
+ const n=Math.floor(cl((t-3.8)/(7.3-3.8))*CMD.length);
+ $('cmd').textContent=CMD.slice(0,n);
+ $('cur').style.opacity=(Math.floor(t*2)%2==0||n<CMD.length)?1:0;
+ $('out').style.opacity=seg(t,7.9,8.1);
+ $('s2cap').style.opacity=ease(seg(t,8.3,8.6));
+ // S3 9.5-16
+ const o3=vis($('s3'),t,9.5,16,.3,.3);
+ const t3=t-9.5;
+ const on=t3>=1.5, sel=t3>=3.5?2:0;
+ const tc=$('tcard');tc.style.background=on?'#2c4a6e':'#2b3138';
+ $('tstat').textContent=on?'On':'Off';
+ const host=P[sel][1];
+ $('thost').textContent=on?host:'Turns on: '+host;
+ $('sw').style.background=on?'#9fcaff':'#3a424d';
+ $('swi').style.cssText=`left:${on?66:10}px;background:${on?'#0b2a4a':'#9aa4b2'};width:${on?52:40}px;height:${on?52:40}px;margin-top:${on?-26:-20}px`;
+ $('shield').setAttribute('fill',on?'#cfe5ff':'none');
+ P.forEach((p,i)=>{const r=$('r'+i);r.style.background=(i===sel)?'#26354a':'transparent';
+  $('rd'+i).style.cssText=(i===sel)?'border:14px solid #9fcaff':'';});
+ if(t3<2.6)tapAt($('tap3'),785,490,t,9.5+1.1);else tapAt($('tap3'),330,975,t,9.5+3.1);
+ // second tap on Google row (index 2): row y approx
+ const gy=210+14+150+ (24+ 150) + 0; 
+ if(t3>=3.1&&t3<3.6){} else if(t3>=1.1&&t3<1.6){}
+ $('s3cap').style.opacity=ease(seg(t3,4.8,5.1))*(t3>=1?1:0);
+ // S4 16-19.5
+ vis($('s4'),t,16,19.5,.3,.3);
+ const t4=t-16, w=t4>=1.0&&t4<2.2?0:(t4>=2.2?1:0); const won=t4<1.0?0:(t4<2.0?1:1);
+ const tileOn=t4>=1.0, wOn=t4>=1.9;
+ const T=$('tile');T.style.background=tileOn?'#9fcaff':'#2b3138';T.style.color=tileOn?'#0b2a4a':'#c8d2e0';$('tilest').textContent=tileOn?'one.one.one.one':'Off';
+ const W=$('widget');W.style.background=wOn?'#9fcaff':'#2b3138';W.style.color=wOn?'#0b2a4a':'#c8d2e0';$('wst').textContent=wOn?'On':'Off';$('wsub').textContent=wOn?'one.one.one.one':'Off · tap for one.one.one.one';
+ pop($('tile'),t4,.2);pop($('widget'),t4,.5);
+ tapAt($('tap4'),310,845,t,16+.8);tapAt($('tap4'),500,1160,t,16+1.6);
+ // S5 19.5-22
+ vis($('s5'),t,19.5,22.01,.3,.01);
+ const t5=t-19.5;$('s5').children[0].style.transform=`scale(${.8+.2*ease(seg(t5,0,.5))})`;
+ for(let i=1;i<=4;i++){const el=$('s5').children[i];const a=.25*i;el.style.opacity=ease(seg(t5,a,a+.35))}
+}
+window.render=render;render(0);
+</script></body></html>

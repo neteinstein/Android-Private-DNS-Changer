@@ -8,6 +8,18 @@ One-tap on/off for Android's **Private DNS**, set to a provider you choose in ad
 
 Built with Kotlin, Jetpack Compose (Material 3), Hilt, DataStore and the Gradle Kotlin DSL with a version catalog (AGP 9.5, Kotlin 2.4, Gradle 9.8).
 
+## Demo
+
+[![Private DNS Changer demo video: grant the permission once over ADB, then toggle Private DNS in one tap](docs/demo/brag.jpg)](docs/demo/brag.mp4)
+
+*22-second launch video (click to play): the one-time `adb shell pm grant` command, the in-app switch and provider list, then the widget and Quick Settings tile. Made with [/brag](https://github.com/latent-spaces/brag); the source scene and render scripts are in [`docs/demo/source`](docs/demo/source).*
+
+The terminal command shown in the video is the only setup the app needs:
+
+```sh
+adb shell pm grant org.neteinstein.privatednschanger android.permission.WRITE_SECURE_SETTINGS
+```
+
 ## Setup
 
 Android only lets apps change Private DNS if they hold `WRITE_SECURE_SETTINGS`. Apps can't request that permission at runtime, so you grant it once over ADB:
