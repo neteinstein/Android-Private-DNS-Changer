@@ -62,7 +62,7 @@ functionality is restricted"** and add one set of instructions:
   > Android only allows this to apps holding WRITE_SECURE_SETTINGS, which cannot be granted on the
   > device itself. After installing, connect the device with USB debugging enabled and run once:
   >
-  > adb shell pm grant com.neteinstein.privatednschanger android.permission.WRITE_SECURE_SETTINGS
+  > adb shell pm grant org.neteinstein.privatednschanger android.permission.WRITE_SECURE_SETTINGS
   >
   > Then open the app: the setup card disappears. Tap the big switch, or a provider such as Quad9,
   > to turn Private DNS on, and tap again to turn it off. Check Settings → Network → Private DNS to

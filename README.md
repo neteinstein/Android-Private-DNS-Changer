@@ -17,10 +17,14 @@ Android only lets apps change Private DNS if they hold `WRITE_SECURE_SETTINGS`. 
 3. Run:
 
    ```sh
-   adb shell pm grant com.neteinstein.privatednschanger android.permission.WRITE_SECURE_SETTINGS
+   adb shell pm grant org.neteinstein.privatednschanger android.permission.WRITE_SECURE_SETTINGS
    ```
 
 If the permission is missing, the app shows this command with a copy button.
+
+> **Upgrading from an early build?** The package name changed from `com.neteinstein.privatednschanger`
+> to `org.neteinstein.privatednschanger`, so Android treats it as a different app. Uninstall the old one,
+> install the new one, and run the `pm grant` command above again (the old grant doesn't carry over).
 
 ### Notes
 

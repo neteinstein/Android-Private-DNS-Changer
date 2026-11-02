@@ -9,15 +9,15 @@
 # and the build still succeeds. Only the mapping file shows what R8 actually did.
 set -euo pipefail
 
-readonly APP_PACKAGE_PREFIX="com.neteinstein.privatednschanger."
+readonly APP_PACKAGE_PREFIX="org.neteinstein.privatednschanger."
 
 # Classes the system instantiates by the name written in the manifest. AGP keeps them; if one is
 # renamed the app crashes on launch, when the tile is bound or when the widget updates.
 readonly KEPT_CLASSES=(
-    "com.neteinstein.privatednschanger.PrivateDnsApp"
-    "com.neteinstein.privatednschanger.MainActivity"
-    "com.neteinstein.privatednschanger.tile.PrivateDnsTileService"
-    "com.neteinstein.privatednschanger.widget.PrivateDnsWidgetReceiver"
+    "org.neteinstein.privatednschanger.PrivateDnsApp"
+    "org.neteinstein.privatednschanger.MainActivity"
+    "org.neteinstein.privatednschanger.tile.PrivateDnsTileService"
+    "org.neteinstein.privatednschanger.widget.PrivateDnsWidgetReceiver"
 )
 
 # Classes whose no-arg constructor is called reflectively:
@@ -26,7 +26,7 @@ readonly KEPT_CLASSES=(
 # - WorkDatabase_Impl: WorkManager (pulled in by Glance) opens its Room database at startup through
 #   its constructor; without it every launch crashes. app/proguard-rules.pro keeps it.
 readonly REFLECTIVE_CONSTRUCTORS=(
-    "com.neteinstein.privatednschanger.widget.ToggleDnsAction"
+    "org.neteinstein.privatednschanger.widget.ToggleDnsAction"
     "androidx.work.impl.WorkDatabase_Impl"
 )
 
