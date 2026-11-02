@@ -103,8 +103,15 @@ class MainViewModel
         fun removeCustom(host: String) =
             viewModelScope.launch {
                 presetsRepository.removeCustom(host)
-                if (uiState.value.toggleHost == host) {
-                    presetsRepository.setToggleHost(DnsPresetsRepository.DEFAULT_HOST)
+                if (presetsRepository.toggleHost() == host) {
+                    val fallback = DnsPresetsRepository.DEFAULT_HOST
+                    presetsRepository.setToggleHost(fallback)
+                    // If the system is actually using the host that was just deleted, move it to the
+                    // fallback too; otherwise the list shows one provider while another is in effect.
+                    val current = dnsManager.currentState()
+                    if (current.mode == PrivateDnsMode.HOSTNAME && current.specifier == host) {
+                        dnsManager.setHostname(fallback).report("Private DNS set to $fallback")
+                    }
                 }
             }
 
