@@ -1,5 +1,6 @@
 package org.neteinstein.privatednschanger.ui
 
+import android.Manifest
 import android.app.StatusBarManager
 import android.appwidget.AppWidgetManager
 import android.content.ComponentName
@@ -7,6 +8,8 @@ import android.content.Context
 import android.content.Intent
 import android.graphics.drawable.Icon
 import android.os.Build
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -75,6 +78,7 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.launch
 import org.neteinstein.privatednschanger.R
+import org.neteinstein.privatednschanger.data.DnsFallbackSettings
 import org.neteinstein.privatednschanger.data.DnsPreset
 import org.neteinstein.privatednschanger.data.PrivateDnsManager
 import org.neteinstein.privatednschanger.data.PrivateDnsMode
@@ -98,10 +102,20 @@ fun MainScreen(
         viewModel.messages.collect { snackbar.showSnackbar(it) }
     }
 
+    val notificationPermission =
+        rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { }
+
     MainContent(
         state = state,
         actions =
             MainActions(
+                onSetFallbackEnabled = { enabled ->
+                    viewModel.setFallbackEnabled(enabled)
+                    if (enabled && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                        notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
+                    }
+                },
+                onSetFallbackPeriod = viewModel::setFallbackPeriod,
                 onToggle = viewModel::toggle,
                 onUseHostname = viewModel::useHostname,
                 onRemoveCustom = viewModel::removeCustom,
@@ -124,6 +138,8 @@ data class MainActions(
     val onRemoveCustom: (String) -> Unit = {},
     val onDisable: () -> Unit = {},
     val onSetAutomatic: () -> Unit = {},
+    val onSetFallbackEnabled: (Boolean) -> Unit = {},
+    val onSetFallbackPeriod: (Int) -> Unit = {},
     val onAddWidget: () -> Unit = {},
     val onAddTile: () -> Unit = {},
     val onOpenPrivacyPolicy: () -> Unit = {},
@@ -241,6 +257,15 @@ fun MainContent(
             }
 
             item {
+                FallbackSection(
+                    enabled = state.fallbackEnabled,
+                    periodSeconds = state.fallbackPeriodSeconds,
+                    onEnabledChange = actions.onSetFallbackEnabled,
+                    onPeriodChange = actions.onSetFallbackPeriod,
+                )
+            }
+
+            item {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.Center,
@@ -336,6 +361,47 @@ private fun ToggleCard(
         }
     }
 }
+
+@Composable
+private fun FallbackSection(
+    enabled: Boolean,
+    periodSeconds: Int,
+    onEnabledChange: (Boolean) -> Unit,
+    onPeriodChange: (Int) -> Unit,
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        SectionTitle("DNS failure detection")
+        ListItem(
+            headlineContent = { Text("Revert to Automatic when DNS fails") },
+            supportingContent = {
+                Text(
+                    "If you stay connected but your Private DNS provider stops answering, switch " +
+                        "to Automatic and show a notification. Turn Private DNS back on yourself.",
+                )
+            },
+            trailingContent = { Switch(checked = enabled, onCheckedChange = onEnabledChange) },
+            colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+        )
+        if (enabled) {
+            Text(
+                "Wait before reverting",
+                style = MaterialTheme.typography.bodyMedium,
+            )
+            val options = (DnsFallbackSettings.PERIOD_OPTIONS + periodSeconds).distinct().sorted()
+            SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+                options.forEachIndexed { index, seconds ->
+                    SegmentedButton(
+                        selected = periodSeconds == seconds,
+                        onClick = { onPeriodChange(seconds) },
+                        shape = SegmentedButtonDefaults.itemShape(index, options.size),
+                    ) { Text(periodLabel(seconds)) }
+                }
+            }
+        }
+    }
+}
+
+internal fun periodLabel(seconds: Int): String = if (seconds % 60 == 0) "${seconds / 60} min" else "$seconds s"
 
 @Composable
 private fun AddShortcutsRow(

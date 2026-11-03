@@ -9,9 +9,11 @@ collected" answer depends on the app having **no `INTERNET` permission**.
 
 Permissions in the merged release manifest at the time of writing (`processReleaseMainManifest`):
 
-- **From the app:** `WRITE_SECURE_SETTINGS`.
-- **From WorkManager, used by Glance for the widget:** `WAKE_LOCK`, `ACCESS_NETWORK_STATE`,
-  `RECEIVE_BOOT_COMPLETED`, `FOREGROUND_SERVICE`.
+- **From the app:** `WRITE_SECURE_SETTINGS`, `ACCESS_NETWORK_STATE`, `RECEIVE_BOOT_COMPLETED` and
+  `POST_NOTIFICATIONS` (the last three only for the optional, off-by-default "revert to Automatic
+  when DNS fails" feature; none gives network access).
+- **From WorkManager, used by Glance for the widget and the optional feature:** `WAKE_LOCK`,
+  `FOREGROUND_SERVICE`.
 - **AndroidX internal:** `…DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION`.
 
 There is no `INTERNET`, no `AD_ID` and no `FOREGROUND_SERVICE_*` type permission.

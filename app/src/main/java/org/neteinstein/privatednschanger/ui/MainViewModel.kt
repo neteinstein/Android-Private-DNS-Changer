@@ -16,6 +16,8 @@ import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import org.neteinstein.privatednschanger.data.DnsFallbackMonitor
+import org.neteinstein.privatednschanger.data.DnsFallbackSettings
 import org.neteinstein.privatednschanger.data.DnsPreset
 import org.neteinstein.privatednschanger.data.DnsPresetsRepository
 import org.neteinstein.privatednschanger.data.PrivateDnsManager
@@ -30,6 +32,8 @@ data class MainUiState(
     val dns: PrivateDnsState? = null,
     val toggleHost: String = DnsPresetsRepository.DEFAULT_HOST,
     val presets: List<DnsPreset> = DnsPresetsRepository.BUILT_IN,
+    val fallbackEnabled: Boolean = false,
+    val fallbackPeriodSeconds: Int = DnsFallbackSettings.DEFAULT_PERIOD_SECONDS,
 ) {
     val isOn: Boolean get() = dns?.mode == PrivateDnsMode.HOSTNAME
 }
@@ -41,6 +45,8 @@ class MainViewModel
         private val dnsManager: PrivateDnsManager,
         private val presetsRepository: DnsPresetsRepository,
         private val toggle: PrivateDnsToggle,
+        private val fallbackSettings: DnsFallbackSettings,
+        private val fallbackMonitor: DnsFallbackMonitor,
     ) : ViewModel() {
         private val hasPermission = MutableStateFlow(dnsManager.hasPermission())
 
@@ -53,8 +59,9 @@ class MainViewModel
                 dnsManager.observeState(),
                 presetsRepository.toggleHostFlow,
                 presetsRepository.presets,
-            ) { granted, dns, toggleHost, presets ->
-                MainUiState(granted, dnsManager.grantCommand, dns, toggleHost, presets)
+                combine(fallbackSettings.enabledFlow, fallbackSettings.periodFlow) { on, period -> on to period },
+            ) { granted, dns, toggleHost, presets, fallback ->
+                MainUiState(granted, dnsManager.grantCommand, dns, toggleHost, presets, fallback.first, fallback.second)
             }.stateIn(
                 viewModelScope,
                 SharingStarted.WhileSubscribed(5_000),
@@ -95,6 +102,14 @@ class MainViewModel
                 val wasOn = toggle.isOn()
                 toggle.toggle().report(if (wasOn) "Private DNS turned off" else "Private DNS turned on")
             }
+
+        fun setFallbackEnabled(enabled: Boolean) =
+            viewModelScope.launch {
+                fallbackSettings.setEnabled(enabled)
+                if (enabled) fallbackMonitor.start() else fallbackMonitor.stop()
+            }
+
+        fun setFallbackPeriod(seconds: Int) = viewModelScope.launch { fallbackSettings.setPeriod(seconds) }
 
         fun setAutomatic() = dnsManager.setAutomatic().report("Private DNS set to Automatic")
 

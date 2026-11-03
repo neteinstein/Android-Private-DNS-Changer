@@ -20,7 +20,7 @@ data class DnsPreset(
     val builtIn: Boolean,
 )
 
-private val Context.dataStore: DataStore<Preferences> by preferencesDataStore(name = "settings")
+internal val Context.dataStore: DataStore<Preferences> by preferencesDataStore(name = "settings")
 
 @Singleton
 class DnsPresetsRepository

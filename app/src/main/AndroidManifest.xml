@@ -7,6 +7,11 @@
         android:name="android.permission.WRITE_SECURE_SETTINGS"
         tools:ignore="ProtectedPermissions" />
 
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <!-- Only used to tell you when the optional DNS failure detection reverted Private DNS to Automatic. -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
     <application
         android:name=".PrivateDnsApp"
         android:allowBackup="true"
@@ -54,6 +59,15 @@
             <meta-data
                 android:name="android.appwidget.provider"
                 android:resource="@xml/private_dns_widget_info" />
+        </receiver>
+
+        <receiver
+            android:name=".data.DnsFallbackReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
         </receiver>
     </application>
 </manifest>
