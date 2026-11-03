@@ -6,10 +6,10 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
-import javax.inject.Inject
 import org.neteinstein.privatednschanger.data.DnsFallbackMonitor
 import org.neteinstein.privatednschanger.data.DnsFallbackSettings
 import org.neteinstein.privatednschanger.widget.publishWidgetPreviews
+import javax.inject.Inject
 
 @HiltAndroidApp
 class PrivateDnsApp : Application() {

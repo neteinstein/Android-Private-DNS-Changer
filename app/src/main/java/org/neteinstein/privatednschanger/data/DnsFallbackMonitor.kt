@@ -129,7 +129,6 @@ class DnsFallbackMonitor
             )
         }
 
-
         private fun receiver() = ComponentName(context, DnsFallbackReceiver::class.java)
 
         // Mutable because the system adds the network details to the intent it delivers.
