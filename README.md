@@ -10,9 +10,9 @@ Built with Kotlin, Jetpack Compose (Material 3), Hilt, DataStore and the Gradle 
 
 ## Demo
 
-[![Private DNS Changer demo video: grant the permission once over ADB, then toggle Private DNS in one tap](docs/demo/brag.jpg)](docs/demo/brag.mp4)
+[![Private DNS Changer demo: grant the permission once over ADB, then toggle Private DNS in one tap](docs/demo/brag.gif)](docs/demo/brag.mp4)
 
-*22-second launch video (click to play): the one-time `adb shell pm grant` command, the in-app switch and provider list, then the widget and Quick Settings tile. Made with [/brag](https://github.com/latent-spaces/brag); the source scene and render scripts are in [`docs/demo/source`](docs/demo/source).*
+*22-second launch video (animated preview; click for the full-quality MP4 with sound): the one-time `adb shell pm grant` command, the in-app switch and provider list, then the widget and Quick Settings tile. Made with [/brag](https://github.com/latent-spaces/brag); the source scene and render scripts are in [`docs/demo/source`](docs/demo/source).*
 
 The terminal command shown in the video is the only setup the app needs:
 
