@@ -1,5 +1,6 @@
 package org.neteinstein.privatednschanger.data
 
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -28,5 +29,21 @@ class DnsHealthTest {
     fun `only hostname mode can fail`() {
         assertFalse(failing(mode = PrivateDnsMode.AUTOMATIC))
         assertFalse(failing(mode = PrivateDnsMode.OFF))
+    }
+}
+
+class VerifyRevertTest {
+    @Test
+    fun `validated on Automatic means DNS was the problem`() =
+        assertEquals(RevertVerdict.KEEP_AUTOMATIC, verifyRevert(PrivateDnsMode.AUTOMATIC, validated = true))
+
+    @Test
+    fun `still unvalidated on Automatic means restore the provider`() =
+        assertEquals(RevertVerdict.RESTORE_HOSTNAME, verifyRevert(PrivateDnsMode.AUTOMATIC, validated = false))
+
+    @Test
+    fun `a mode the user changed meanwhile is left alone`() {
+        assertEquals(RevertVerdict.LEAVE_ALONE, verifyRevert(PrivateDnsMode.OFF, validated = false))
+        assertEquals(RevertVerdict.LEAVE_ALONE, verifyRevert(PrivateDnsMode.HOSTNAME, validated = true))
     }
 }
