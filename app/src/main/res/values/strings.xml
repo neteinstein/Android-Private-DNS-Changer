@@ -4,4 +4,8 @@
     <string name="setup_needed">Setup needed</string>
     <string name="off_tap_for">Off · tap for %1$s</string>
     <string name="widget_description">Turn your Private DNS on or off with one tap</string>
+    <string name="fallback_channel_name">DNS problems</string>
+    <string name="fallback_title">Private DNS switched to Automatic</string>
+    <string name="fallback_text">You were connected, but %1$s wasn\'t answering, so Private DNS was set to Automatic. Re-enable your provider in the app when it works again.</string>
+    <string name="fallback_unknown_host">your DNS provider</string>
 </resources>

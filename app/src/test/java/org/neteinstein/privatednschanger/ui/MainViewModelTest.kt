@@ -19,6 +19,8 @@ import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.neteinstein.privatednschanger.data.DnsFallbackMonitor
+import org.neteinstein.privatednschanger.data.DnsFallbackSettings
 import org.neteinstein.privatednschanger.data.DnsPresetsRepository
 import org.neteinstein.privatednschanger.data.PrivateDnsManager
 import org.neteinstein.privatednschanger.data.PrivateDnsMode
@@ -40,7 +42,9 @@ class MainViewModelTest {
         shadowOf(app).grantPermissions(Manifest.permission.WRITE_SECURE_SETTINGS)
         Settings.Global.putString(app.contentResolver, PrivateDnsManager.KEY_MODE, "off")
         runBlocking { presets.setToggleHost(DnsPresetsRepository.DEFAULT_HOST) }
-        viewModel = MainViewModel(manager, presets, PrivateDnsToggle(app, manager, presets))
+        val settings = DnsFallbackSettings(app)
+        viewModel =
+            MainViewModel(manager, presets, PrivateDnsToggle(app, manager, presets), settings, DnsFallbackMonitor(app, manager, settings))
         // uiState is shared WhileSubscribed, so keep a subscriber, as the screen would.
         collectors.launch { viewModel.uiState.collect {} }
         collectors.launch { viewModel.messages.collect { messages += it } }
@@ -148,5 +152,19 @@ class MainViewModelTest {
         viewModel.refreshPermission()
         eventually { viewModel.uiState.value.hasPermission }
         runBlocking { assertTrue(viewModel.uiState.first().hasPermission) }
+    }
+
+    @Test
+    fun `fallback detection is off by default and its period is configurable`() {
+        eventually { viewModel.uiState.value.dns != null }
+        assertFalse(viewModel.uiState.value.fallbackEnabled)
+        assertEquals(DnsFallbackSettings.DEFAULT_PERIOD_SECONDS, viewModel.uiState.value.fallbackPeriodSeconds)
+
+        viewModel.setFallbackEnabled(true)
+        viewModel.setFallbackPeriod(60)
+        eventually { viewModel.uiState.value.fallbackEnabled && viewModel.uiState.value.fallbackPeriodSeconds == 60 }
+
+        viewModel.setFallbackEnabled(false)
+        eventually { !viewModel.uiState.value.fallbackEnabled }
     }
 }

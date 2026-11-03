@@ -1,6 +1,6 @@
 # Privacy policy: Private DNS Changer
 
-_Last updated: 1 November 2026_
+_Last updated: 3 November 2026_
 
 Private DNS Changer ("the app") is an open-source Android app that turns the system's Private DNS
 setting on and off. This policy explains what the app does with data. In short: **it collects
@@ -33,9 +33,15 @@ own privacy policy applies to it.
 
 - `WRITE_SECURE_SETTINGS`: needed to change Private DNS. You grant it yourself, once, with an `adb`
   command; the app cannot grant it to itself.
-- `WAKE_LOCK`, `ACCESS_NETWORK_STATE`, `RECEIVE_BOOT_COMPLETED`, `FOREGROUND_SERVICE`: added by
-  Android's WorkManager library, which the home screen widget framework (Jetpack Glance) uses
-  to update the widget. They do not give the app network access.
+- `ACCESS_NETWORK_STATE`: lets the optional "revert to Automatic when DNS fails" feature (off by
+  default) read whether Android considers your connection working. It does not give the app network
+  access, and the app never sends or inspects your traffic.
+- `POST_NOTIFICATIONS`: used only to tell you when that optional feature switched Private DNS to
+  Automatic.
+- `RECEIVE_BOOT_COMPLETED`: restarts that optional feature after a reboot.
+- `WAKE_LOCK`, `FOREGROUND_SERVICE`: added by Android's WorkManager library, which the home screen
+  widget framework (Jetpack Glance) and the optional feature use to schedule work. They do not give
+  the app network access.
 
 ## Backups
 

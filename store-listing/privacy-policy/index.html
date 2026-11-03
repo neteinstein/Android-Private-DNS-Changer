@@ -20,7 +20,7 @@
 <main>
 <h1>Privacy policy: Private DNS Changer</h1>
 
-<p><em>Last updated: 1 November 2026</em></p>
+<p><em>Last updated: 3 November 2026</em></p>
 
 <p>Private DNS Changer (&quot;the app&quot;) is an open-source Android app that turns the system&#x27;s Private DNS setting on and off. This policy explains what the app does with data. In short: **it collects nothing, and it cannot send anything off your device.**</p>
 
@@ -47,7 +47,10 @@
 
 <ul>
 <li><code>WRITE_SECURE_SETTINGS</code>: needed to change Private DNS. You grant it yourself, once, with an <code>adb</code> command; the app cannot grant it to itself.</li>
-<li><code>WAKE_LOCK</code>, <code>ACCESS_NETWORK_STATE</code>, <code>RECEIVE_BOOT_COMPLETED</code>, <code>FOREGROUND_SERVICE</code>: added by Android&#x27;s WorkManager library, which the home screen widget framework (Jetpack Glance) uses to update the widget. They do not give the app network access.</li>
+<li><code>ACCESS_NETWORK_STATE</code>: lets the optional &quot;revert to Automatic when DNS fails&quot; feature (off by default) read whether Android considers your connection working. It does not give the app network access, and the app never sends or inspects your traffic.</li>
+<li><code>POST_NOTIFICATIONS</code>: used only to tell you when that optional feature switched Private DNS to Automatic.</li>
+<li><code>RECEIVE_BOOT_COMPLETED</code>: restarts that optional feature after a reboot.</li>
+<li><code>WAKE_LOCK</code>, <code>FOREGROUND_SERVICE</code>: added by Android&#x27;s WorkManager library, which the home screen widget framework (Jetpack Glance) and the optional feature use to schedule work. They do not give the app network access.</li>
 </ul>
 
 <h2>Backups</h2>
