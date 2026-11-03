@@ -136,14 +136,13 @@ class DnsFallbackMonitor
 
         /** Runs a few seconds after the revert and keeps it only if it really fixed the connection. */
         suspend fun confirmRevert(host: String?) {
-            when (verifyRevert(dnsManager.currentState().mode, isValidatedNow())) {
-                RevertVerdict.KEEP_AUTOMATIC -> showReverted(host)
-                RevertVerdict.RESTORE_HOSTNAME -> {
-                    // Not a DNS problem (e.g. the link itself is down): don't leave strict mode for nothing.
-                    host?.let { dnsManager.setHostname(it) }
-                    refreshSurfaces()
-                }
-                RevertVerdict.LEAVE_ALONE -> Unit
+            val verdict = verifyRevert(dnsManager.currentState().mode, isValidatedNow())
+            if (verdict == RevertVerdict.KEEP_AUTOMATIC) {
+                showReverted(host)
+            } else if (verdict == RevertVerdict.RESTORE_HOSTNAME) {
+                // Not a DNS problem (e.g. the link itself is down): don't leave strict mode for nothing.
+                host?.let { dnsManager.setHostname(it) }
+                refreshSurfaces()
             }
         }
 
