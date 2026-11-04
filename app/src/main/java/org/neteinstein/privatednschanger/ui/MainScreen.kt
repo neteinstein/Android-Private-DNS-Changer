@@ -116,6 +116,8 @@ fun MainScreen(
                     }
                 },
                 onSetFallbackPeriod = viewModel::setFallbackPeriod,
+                onSetFallbackPeriodic = viewModel::setFallbackPeriodic,
+                onSetFallbackPeriodicMinutes = viewModel::setFallbackPeriodicMinutes,
                 onToggle = viewModel::toggle,
                 onUseHostname = viewModel::useHostname,
                 onRemoveCustom = viewModel::removeCustom,
@@ -140,6 +142,8 @@ data class MainActions(
     val onSetAutomatic: () -> Unit = {},
     val onSetFallbackEnabled: (Boolean) -> Unit = {},
     val onSetFallbackPeriod: (Int) -> Unit = {},
+    val onSetFallbackPeriodic: (Boolean) -> Unit = {},
+    val onSetFallbackPeriodicMinutes: (Int) -> Unit = {},
     val onAddWidget: () -> Unit = {},
     val onAddTile: () -> Unit = {},
     val onOpenPrivacyPolicy: () -> Unit = {},
@@ -260,8 +264,12 @@ fun MainContent(
                 FallbackSection(
                     enabled = state.fallbackEnabled,
                     periodSeconds = state.fallbackPeriodSeconds,
+                    periodic = state.fallbackPeriodic,
+                    periodicMinutes = state.fallbackPeriodicMinutes,
                     onEnabledChange = actions.onSetFallbackEnabled,
                     onPeriodChange = actions.onSetFallbackPeriod,
+                    onPeriodicChange = actions.onSetFallbackPeriodic,
+                    onPeriodicMinutesChange = actions.onSetFallbackPeriodicMinutes,
                 )
             }
 
@@ -366,8 +374,12 @@ private fun ToggleCard(
 private fun FallbackSection(
     enabled: Boolean,
     periodSeconds: Int,
+    periodic: Boolean,
+    periodicMinutes: Int,
     onEnabledChange: (Boolean) -> Unit,
     onPeriodChange: (Int) -> Unit,
+    onPeriodicChange: (Boolean) -> Unit,
+    onPeriodicMinutesChange: (Int) -> Unit,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         SectionTitle("DNS failure detection")
@@ -395,6 +407,29 @@ private fun FallbackSection(
                         onClick = { onPeriodChange(seconds) },
                         shape = SegmentedButtonDefaults.itemShape(index, options.size),
                     ) { Text(periodLabel(seconds)) }
+                }
+            }
+            ListItem(
+                headlineContent = { Text("Also check periodically") },
+                supportingContent = {
+                    Text(
+                        "Asks Android to re-test the connection on a schedule, so a provider that stops " +
+                            "working while the phone is idle is caught too. Uses a little battery.",
+                    )
+                },
+                trailingContent = { Switch(checked = periodic, onCheckedChange = onPeriodicChange) },
+                colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+            )
+            if (periodic) {
+                val minutes = (DnsFallbackSettings.PERIODIC_OPTIONS + periodicMinutes).distinct().sorted()
+                SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+                    minutes.forEachIndexed { index, m ->
+                        SegmentedButton(
+                            selected = periodicMinutes == m,
+                            onClick = { onPeriodicMinutesChange(m) },
+                            shape = SegmentedButtonDefaults.itemShape(index, minutes.size),
+                        ) { Text(if (m % 60 == 0) "${m / 60} h" else "$m min") }
+                    }
                 }
             }
         }

@@ -167,4 +167,18 @@ class MainViewModelTest {
         viewModel.setFallbackEnabled(false)
         eventually { !viewModel.uiState.value.fallbackEnabled }
     }
+
+    @Test
+    fun `periodic check is off by default and its interval is configurable`() {
+        eventually { viewModel.uiState.value.dns != null }
+        assertFalse(viewModel.uiState.value.fallbackPeriodic)
+        assertEquals(DnsFallbackSettings.DEFAULT_PERIODIC_MINUTES, viewModel.uiState.value.fallbackPeriodicMinutes)
+
+        viewModel.setFallbackPeriodic(true)
+        viewModel.setFallbackPeriodicMinutes(60)
+        eventually { viewModel.uiState.value.fallbackPeriodic && viewModel.uiState.value.fallbackPeriodicMinutes == 60 }
+
+        viewModel.setFallbackPeriodicMinutes(1)
+        eventually { viewModel.uiState.value.fallbackPeriodicMinutes == DnsFallbackSettings.MIN_PERIODIC_MINUTES }
+    }
 }

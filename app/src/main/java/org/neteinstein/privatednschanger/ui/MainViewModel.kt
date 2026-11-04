@@ -34,6 +34,8 @@ data class MainUiState(
     val presets: List<DnsPreset> = DnsPresetsRepository.BUILT_IN,
     val fallbackEnabled: Boolean = false,
     val fallbackPeriodSeconds: Int = DnsFallbackSettings.DEFAULT_PERIOD_SECONDS,
+    val fallbackPeriodic: Boolean = false,
+    val fallbackPeriodicMinutes: Int = DnsFallbackSettings.DEFAULT_PERIODIC_MINUTES,
 ) {
     val isOn: Boolean get() = dns?.mode == PrivateDnsMode.HOSTNAME
 }
@@ -59,9 +61,19 @@ class MainViewModel
                 dnsManager.observeState(),
                 presetsRepository.toggleHostFlow,
                 presetsRepository.presets,
-                combine(fallbackSettings.enabledFlow, fallbackSettings.periodFlow) { on, period -> on to period },
+                fallbackSettings.configFlow,
             ) { granted, dns, toggleHost, presets, fallback ->
-                MainUiState(granted, dnsManager.grantCommand, dns, toggleHost, presets, fallback.first, fallback.second)
+                MainUiState(
+                    hasPermission = granted,
+                    grantCommand = dnsManager.grantCommand,
+                    dns = dns,
+                    toggleHost = toggleHost,
+                    presets = presets,
+                    fallbackEnabled = fallback.enabled,
+                    fallbackPeriodSeconds = fallback.periodSeconds,
+                    fallbackPeriodic = fallback.periodic,
+                    fallbackPeriodicMinutes = fallback.periodicMinutes,
+                )
             }.stateIn(
                 viewModelScope,
                 SharingStarted.WhileSubscribed(5_000),
@@ -110,6 +122,18 @@ class MainViewModel
             }
 
         fun setFallbackPeriod(seconds: Int) = viewModelScope.launch { fallbackSettings.setPeriod(seconds) }
+
+        fun setFallbackPeriodic(periodic: Boolean) =
+            viewModelScope.launch {
+                fallbackSettings.setPeriodic(periodic)
+                fallbackMonitor.refreshSchedule()
+            }
+
+        fun setFallbackPeriodicMinutes(minutes: Int) =
+            viewModelScope.launch {
+                fallbackSettings.setPeriodicMinutes(minutes)
+                fallbackMonitor.refreshSchedule()
+            }
 
         fun setAutomatic() = dnsManager.setAutomatic().report("Private DNS set to Automatic")
 
