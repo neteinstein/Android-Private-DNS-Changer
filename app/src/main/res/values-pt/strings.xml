@@ -143,4 +143,57 @@
         <item quantity="other">Pausar o DNS privado durante %d minutos</item>
     </plurals>
     <string name="shortcut_use_long">Usar %1$s</string>
+
+    <!-- Folha de informação do fornecedor -->
+    <string name="provider_info">Sobre %1$s</string>
+    <string name="provider_info_filtering">O que bloqueia</string>
+    <string name="provider_info_operator">Gerido por</string>
+    <string name="provider_info_operator_value">%1$s · %2$s</string>
+    <string name="provider_info_about">Sobre</string>
+    <string name="provider_info_privacy">Privacidade</string>
+    <string name="provider_info_website">Site</string>
+    <string name="provider_info_privacy_policy">Política de privacidade</string>
+    <string name="provider_info_source">Retirado da documentação do próprio fornecedor. As políticas podem mudar; consulte as ligações para a versão mais recente.</string>
+    <string name="country_us">Estados Unidos</string>
+    <string name="country_ch">Suíça</string>
+    <string name="country_se">Suécia</string>
+    <string name="country_ca">Canadá</string>
+    <string name="country_cy">Chipre</string>
+    <string name="country_cz">República Checa</string>
+    <string name="country_de">Alemanha</string>
+    <string name="provider_about_cloudflare">O 1.1.1.1 é o resolvedor público da Cloudflare, gerido em parceria com a APNIC, o registo de internet da região Ásia-Pacífico.</string>
+    <string name="provider_privacy_cloudflare">O seu endereço IP nunca é gravado em disco. Os endereços truncados e os registos de depuração são apagados em 25 horas.</string>
+    <string name="provider_about_google">O resolvedor público da Google, servido a partir da rede global da Google.</string>
+    <string name="provider_privacy_google">Os registos temporários com o seu endereço IP são apagados em 24–48 horas. Os registos permanentes guardam só uma amostra, com o endereço IP substituído pela cidade ou região.</string>
+    <string name="provider_about_quad9">Uma fundação sem fins lucrativos dedicada à segurança. Bloqueia ameaças com dados de mais de 25 fornecedores de informação sobre ameaças.</string>
+    <string name="provider_privacy_quad9">Não regista nenhum dado com o seu endereço IP. A fundação está sujeita à lei de privacidade suíça.</string>
+    <string name="provider_about_mullvad">O serviço de DNS público e gratuito da Mullvad, fornecedora de VPN. Funciona sem a VPN e sem conta.</string>
+    <string name="provider_privacy_mullvad">Usa minimização de QNAME, para que os outros servidores DNS saibam o mínimo possível sobre os seus pedidos.</string>
+    <string name="provider_about_controld">Uma empresa de filtragem de DNS em Toronto, empresa irmã da VPN Windscribe.</string>
+    <string name="provider_privacy_controld">Os resolvedores gratuitos não guardam registos: nem histórico de navegação, nem horas, nem pedidos.</string>
+    <string name="provider_about_adguard">A criadora do bloqueador de anúncios AdGuard. O DNS bloqueia anúncios em todas as apps do dispositivo, não só no navegador.</string>
+    <string name="provider_privacy_adguard">Recolhe só o necessário para o serviço funcionar e nada para seguimento.</string>
+    <string name="provider_about_cleanbrowsing">Uma empresa totalmente remota que cria filtros de conteúdo por DNS, sobretudo para proteger as crianças online.</string>
+    <string name="provider_privacy_cleanbrowsing">Os filtros gratuitos não registam nem guardam nada que ligue os pedidos DNS a si, como o seu endereço IP.</string>
+    <string name="provider_about_dns4eu">Um resolvedor público da União Europeia em infraestrutura europeia, independente de fornecedores de fora da UE. Gerido por um consórcio liderado pela Whalebone.</string>
+    <string name="provider_privacy_dns4eu">Sujeito às regras europeias de proteção de dados (RGPD), com resolução anonimizada.</string>
+    <string name="provider_about_dnssb">Um resolvedor público assente na rede anycast da xTom, em 30 locais em 6 continentes.</string>
+    <string name="provider_privacy_dnssb">Não regista pedidos DNS, endereços IP nem horas.</string>
+    <string name="filter_none">Nada. Todos os domínios são resolvidos normalmente.</string>
+    <string name="filter_ads_trackers">Anúncios e rastreadores.</string>
+    <string name="filter_cloudflare_security">Domínios de malware conhecidos.</string>
+    <string name="filter_cloudflare_family">Malware e conteúdo adulto.</string>
+    <string name="filter_quad9">Domínios maliciosos: malware, phishing, spyware e botnets.</string>
+    <string name="filter_quad9_ecs">Domínios maliciosos: malware, phishing, spyware e botnets. Também envia parte do seu endereço de rede (EDNS Client Subnet) aos servidores DNS dos sites, o que pode escolher um servidor mais próximo, mas é um pouco menos privado.</string>
+    <string name="filter_mullvad_family">Anúncios, rastreadores, malware, conteúdo adulto e jogo.</string>
+    <string name="filter_controld_ads">Malware, anúncios e rastreadores.</string>
+    <string name="filter_controld_family">Malware, anúncios, rastreadores, conteúdo adulto e sites de drogas.</string>
+    <string name="filter_adguard_family">Anúncios, rastreadores e conteúdo adulto. Ativa a Pesquisa Segura sempre que possível.</string>
+    <string name="filter_cleanbrowsing_security">Phishing, spam, malware e domínios maliciosos. Não bloqueia conteúdo adulto.</string>
+    <string name="filter_cleanbrowsing_adult">Sites adultos e explícitos, mais domínios maliciosos e de phishing. O Google e o Bing usam a Pesquisa Segura.</string>
+    <string name="filter_cleanbrowsing_family">Sites adultos e explícitos, proxies e VPNs usados para contornar o filtro e sites de conteúdo misto como o Reddit, mais domínios maliciosos. O Google, o Bing e o YouTube usam a Pesquisa Segura.</string>
+    <string name="filter_dns4eu_protective">Domínios de malware, phishing e de comando e controlo.</string>
+    <string name="filter_dns4eu_noads">Domínios de malware, phishing e de comando e controlo, mais anúncios e rastreadores.</string>
+    <string name="filter_dns4eu_child">Domínios de malware, phishing e de comando e controlo, mais conteúdo impróprio para crianças, como conteúdo explícito, violência ou drogas.</string>
+    <string name="filter_dns4eu_child_noads">Domínios de malware, phishing e de comando e controlo, conteúdo impróprio para crianças, e anúncios e rastreadores.</string>
 </resources>
