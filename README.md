@@ -4,7 +4,7 @@ One-tap on/off for Android's **Private DNS**, set to a provider you choose in ad
 
 - **Home screen widget:** tap to turn Private DNS on (using your chosen provider) or off.
 - **Quick Settings tile:** the same toggle in the buttons above the notification list.
-- **In-app:** pick the provider (Cloudflare, Google, Quad9, Mullvad, Control D, ad-blocking and family filters, a NextDNS configuration ID or your own hostname) and use the big on/off switch.
+- **In-app:** pick the provider (Cloudflare, Google, Quad9, Mullvad, Control D, AdGuard, DNS4EU, DNS.SB, CleanBrowsing, ad-blocking and family filters, a NextDNS configuration ID or your own hostname) and use the big on/off switch.
 - **Favourites:** star providers; a tap on the widget or tile can step through them, and the 2×2 widget lists them.
 - **Pause:** Private DNS off for 5 min, 15 min or 1 h, then back on by itself (from the app, a launcher shortcut or automation).
 - **Network rules:** e.g. off on Wi-Fi, your provider on mobile data or while a VPN is on.
