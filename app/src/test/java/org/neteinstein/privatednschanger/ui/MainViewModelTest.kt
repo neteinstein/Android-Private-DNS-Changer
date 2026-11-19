@@ -6,8 +6,10 @@ import android.provider.Settings
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.work.testing.WorkManagerTestInitHelper
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.cancel
@@ -40,6 +42,7 @@ import org.neteinstein.privatednschanger.shizuku.ShizukuGranter
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.shadows.ShadowLooper
 
+@OptIn(ExperimentalCoroutinesApi::class)
 @RunWith(AndroidJUnit4::class)
 class MainViewModelTest {
     private val app: Application = ApplicationProvider.getApplicationContext()
@@ -63,7 +66,11 @@ class MainViewModelTest {
         WorkManagerTestInitHelper.initializeTestWorkManager(app)
         shadowOf(app).grantPermissions(Manifest.permission.WRITE_SECURE_SETTINGS)
         Settings.Global.putString(app.contentResolver, PrivateDnsManager.KEY_MODE, "off")
-        runBlocking { presets.setToggleHost(DnsPresetsRepository.DEFAULT_HOST) }
+        pumping {
+            presets.setToggleHost(DnsPresetsRepository.DEFAULT_HOST)
+            pauseStore.clear()
+            rulesSettings.setEnabled(false)
+        }
         val settings = DnsFallbackSettings(app)
         val toggle = PrivateDnsToggle(app, manager, presets, pauseStore)
         val rulesMonitor = NetworkRulesMonitor(app, manager, presets, rulesSettings, pauseStore, toggle)
@@ -90,7 +97,25 @@ class MainViewModelTest {
     }
 
     @After
-    fun tearDown() = collectors.cancel()
+    fun tearDown() {
+        collectors.cancel()
+        // DataStore runs each edit's transform in the caller's context. An edit the view model queued
+        // on the main dispatcher must finish before Robolectric resets the main looper, or DataStore
+        // keeps waiting for it and every later test hangs. A last write behind it drains the queue.
+        pumping { presets.setToggleHost(DnsPresetsRepository.DEFAULT_HOST) }
+    }
+
+    /** Runs [block] off the main thread while pumping the main looper, so main-dispatched work can finish. */
+    private fun <T> pumping(block: suspend () -> T): T {
+        val result = CompletableDeferred<T>()
+        CoroutineScope(Dispatchers.Default).launch { result.complete(block()) }
+        repeat(1_000) {
+            ShadowLooper.idleMainLooper()
+            if (result.isCompleted) return result.getCompleted()
+            Thread.sleep(10)
+        }
+        error("Timed out")
+    }
 
     /** viewModelScope runs on the main looper while DataStore works on IO threads: pump both. */
     private fun eventually(condition: () -> Boolean) {
