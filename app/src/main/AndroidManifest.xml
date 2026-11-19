@@ -35,6 +35,15 @@
             </intent-filter>
         </activity>
 
+        <!-- Target of the launcher shortcuts; checks the shortcut token, so other apps can't use it. -->
+        <activity
+            android:name=".shortcuts.ShortcutActivity"
+            android:excludeFromRecents="true"
+            android:exported="true"
+            android:noHistory="true"
+            android:taskAffinity=""
+            android:theme="@style/Theme.PrivateDnsChanger.Invisible" />
+
         <service
             android:name=".tile.PrivateDnsTileService"
             android:exported="true"
@@ -69,5 +78,43 @@
                 <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
             </intent-filter>
         </receiver>
+
+        <receiver
+            android:name=".rules.NetworkRulesReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
+
+        <receiver
+            android:name=".data.NotificationActionReceiver"
+            android:exported="false" />
+
+        <!-- For automation apps (Tasker, MacroDroid, …). Does nothing unless automation is switched on
+             in the app and the broadcast carries the token shown there. -->
+        <receiver
+            android:name=".automation.AutomationReceiver"
+            android:exported="true"
+            tools:ignore="ExportedReceiver">
+            <intent-filter>
+                <action android:name="org.neteinstein.privatednschanger.action.TURN_ON" />
+                <action android:name="org.neteinstein.privatednschanger.action.TURN_OFF" />
+                <action android:name="org.neteinstein.privatednschanger.action.SET_AUTOMATIC" />
+                <action android:name="org.neteinstein.privatednschanger.action.TOGGLE" />
+                <action android:name="org.neteinstein.privatednschanger.action.PAUSE" />
+                <action android:name="org.neteinstein.privatednschanger.action.RESUME" />
+            </intent-filter>
+        </receiver>
+
+        <!-- Shizuku hands its binder to the app through this provider (see ShizukuGranter). -->
+        <provider
+            android:name="rikka.shizuku.ShizukuProvider"
+            android:authorities="${applicationId}.shizuku"
+            android:enabled="true"
+            android:exported="true"
+            android:multiprocess="false"
+            android:permission="android.permission.INTERACT_ACROSS_USERS_FULL" />
     </application>
 </manifest>

@@ -3,9 +3,10 @@ package org.neteinstein.privatednschanger.ui
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasText
-import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onLast
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
@@ -67,7 +68,7 @@ class FallbackSectionTest {
         val calls = mutableListOf<Boolean>()
         show(state(enabled = false), MainActions(onSetFallbackEnabled = { calls += it }))
 
-        composeRule.onAllNodes(isToggleable()).onLast().performClick()
+        composeRule.onNodeWithTag(TAG_FALLBACK_SWITCH).performClick()
 
         assertEquals(listOf(true), calls)
     }
@@ -79,7 +80,8 @@ class FallbackSectionTest {
 
         composeRule.onNodeWithText("Wait before reverting").assertIsDisplayed()
         composeRule.onNodeWithText("Also check periodically").assertIsDisplayed()
-        composeRule.onNodeWithText("5 min").performClick()
+        // The pause row above offers "5 min" too; the period picker is the later one.
+        composeRule.onAllNodesWithText("5 min").onLast().performClick()
 
         assertEquals(listOf(300), periods)
     }
@@ -93,8 +95,8 @@ class FallbackSectionTest {
             MainActions(onSetFallbackPeriodic = { switched += it }, onSetFallbackPeriodicMinutes = { intervals += it }),
         )
 
-        composeRule.onNodeWithText("1 h").performClick()
-        composeRule.onAllNodes(isToggleable()).onLast().performClick()
+        composeRule.onAllNodesWithText("1 h").onLast().performClick()
+        composeRule.onNodeWithTag(TAG_PERIODIC_SWITCH).performClick()
 
         assertEquals(listOf(60), intervals)
         assertEquals(listOf(false), switched)

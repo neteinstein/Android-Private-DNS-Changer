@@ -5,13 +5,18 @@ Android only lets an app change Private DNS if it holds the WRITE_SECURE_SETTING
 
 adb shell pm grant org.neteinstein.privatednschanger android.permission.WRITE_SECURE_SETTINGS
 
-The app shows the command with a copy button. The grant survives reboots and app updates; it is only lost if you uninstall the app or clear its data. No computer? On Android 11 and later you can use Wireless debugging from a terminal app on the phone, or grant it with Shizuku. On Xiaomi / MIUI / HyperOS, also turn on "USB debugging (Security settings)" in Developer options.
+The app shows the command with a copy button. The grant survives reboots and app updates; it is only lost if you uninstall the app or clear its data. No computer? If you use Shizuku, the app grants it for you with one button. On Android 11 and later you can also use Wireless debugging from a terminal app on the phone. On Xiaomi / MIUI / HyperOS, also turn on "USB debugging (Security settings)" in Developer options.
 
 HOW IT WORKS
-• Pick a provider once: Cloudflare, Cloudflare with malware blocking, Google, Quad9, AdGuard, Mullvad (ad blocking), or any hostname of your own, such as your NextDNS or Control D address.
-• Home screen widget: tap to switch between Off and your provider. The wide widget shows the active provider; the small one is just the switch.
+• Pick a provider once: Cloudflare, Google, Quad9, Mullvad, Control D, ad- and malware-blocking options (AdGuard, Mullvad, Control D, Cloudflare) and family filters (Cloudflare, AdGuard, CleanBrowsing, Mullvad, Control D), or any hostname of your own. Paste a NextDNS configuration ID and the app builds the address. Give your own providers a name.
+• Home screen widget: tap to switch between Off and your provider. The wide widget shows the active provider; at 2×2 it also lists your favourite providers to pick from.
 • Quick Settings tile: the same switch in the buttons above your notifications. Long-press it to open the app.
-• In the app: one big on/off switch, plus Off / Automatic / Hostname if you want the system's other modes.
+• Star your favourites and a tap on the widget or tile steps through them.
+• Pause: Private DNS off for 5 minutes, 15 minutes or an hour (captive portals, a site that won't load), then back on by itself.
+• Network rules: for example, off on Wi-Fi where your router filters, and your provider on mobile data or while a VPN is on.
+• Safe switching: after you pick a provider, the app watches Android test it and switches back if your connection stops working, so a typo can't leave you offline. The app also shows whether the provider in use is answering.
+• Failure detection (optional): if your provider stops answering, Private DNS goes to Automatic and a notification lets you restore it.
+• Launcher shortcuts (long-press the app icon) and Tasker / MacroDroid support, protected by a token.
 
 PRIVATE BY DESIGN
 • No internet permission: the app cannot send anything anywhere.
@@ -20,7 +25,7 @@ PRIVATE BY DESIGN
 
 GOOD TO KNOW
 • Works on Android 10 and later.
-• Light and dark theme, Material You colours.
+• Light and dark theme, Material You colours. English and Portuguese.
 • Open source: github.com/neteinstein/Private-DNS-Changer
 
-Private DNS Changer is an independent app. It is not affiliated with or endorsed by Google, Cloudflare, Quad9, AdGuard, Mullvad, NextDNS or any other DNS provider; their names are used only to identify their public DNS services.
+Private DNS Changer is an independent app. It is not affiliated with or endorsed by Google, Cloudflare, Quad9, AdGuard, Mullvad, Control D, CleanBrowsing, NextDNS, Shizuku or any other DNS provider or app; their names are used only to identify their public DNS services.

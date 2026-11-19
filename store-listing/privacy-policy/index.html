@@ -20,7 +20,7 @@
 <main>
 <h1>Privacy policy: Private DNS Changer</h1>
 
-<p><em>Last updated: 3 November 2026</em></p>
+<p><em>Last updated: 19 November 2026</em></p>
 
 <p>Private DNS Changer (&quot;the app&quot;) is an open-source Android app that turns the system&#x27;s Private DNS setting on and off. This policy explains what the app does with data. In short: **it collects nothing, and it cannot send anything off your device.**</p>
 
@@ -30,7 +30,9 @@
 
 <ul>
 <li>the DNS provider hostname you chose for the widget and Quick Settings tile;</li>
-<li>any custom provider hostnames you added.</li>
+<li>any custom provider hostnames you added, the names you gave them, and which providers you starred;</li>
+<li>your settings: network rules (by network type: Wi-Fi, mobile data, VPN), a running pause and the provider it brings back, and the optional features below;</li>
+<li>two random tokens: one that only the app&#x27;s own launcher shortcuts use, and, if you turn on automation, one you copy into your automation app.</li>
 </ul>
 
 <p>The app also reads and writes two Android system settings, <code>private_dns_mode</code> and <code>private_dns_specifier</code>. These are the same settings that <em>Settings → Network → Private DNS</em> changes.</p>
@@ -47,10 +49,12 @@
 
 <ul>
 <li><code>WRITE_SECURE_SETTINGS</code>: needed to change Private DNS. You grant it yourself, once, with an <code>adb</code> command; the app cannot grant it to itself.</li>
-<li><code>ACCESS_NETWORK_STATE</code>: lets the optional &quot;revert to Automatic when DNS fails&quot; feature (off by default) read whether Android considers your connection working. It does not give the app network access, and the app never sends or inspects your traffic.</li>
-<li><code>POST_NOTIFICATIONS</code>: used only to tell you when that optional feature switched Private DNS to Automatic.</li>
-<li><code>RECEIVE_BOOT_COMPLETED</code>: restarts that optional feature after a reboot.</li>
-<li><code>WAKE_LOCK</code>, <code>FOREGROUND_SERVICE</code>: added by Android&#x27;s WorkManager library, which the home screen widget framework (Jetpack Glance) and the optional feature use to schedule work. They do not give the app network access.</li>
+<li><code>ACCESS_NETWORK_STATE</code>: lets the optional &quot;revert to Automatic when DNS fails&quot; feature (off by default) read whether Android considers your connection working. It does not give the app network access, and the app never sends or inspects your traffic. The same permission lets the optional network rules see whether you&#x27;re on Wi-Fi, mobile data or a VPN (not which network), and lets the app show whether Android could reach your provider.</li>
+<li><code>POST_NOTIFICATIONS</code>: used to tell you when that optional feature switched Private DNS to Automatic, and for the countdown while Private DNS is paused.</li>
+<li><code>RECEIVE_BOOT_COMPLETED</code>: restarts the optional features after a reboot.</li>
+<li>Shizuku (optional): if you use the &quot;Grant with Shizuku&quot; button, the app asks Shizuku, an app you installed yourself, to run the same <code>pm grant</code> command. Shizuku shows its own permission prompt first. Nothing else is done through it.</li>
+<li>Automation (optional, off by default): other apps on your phone can change Private DNS only if you turn this on and they send the token shown in the app. Nothing is sent off the device.</li>
+<li><code>WAKE_LOCK</code>, <code>FOREGROUND_SERVICE</code>: added by Android&#x27;s WorkManager library, which the home screen widget framework (Jetpack Glance), the pause timer and the optional features use to schedule work. They do not give the app network access.</li>
 </ul>
 
 <h2>Backups</h2>

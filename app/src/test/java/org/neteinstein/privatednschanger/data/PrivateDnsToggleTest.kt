@@ -86,4 +86,27 @@ class PrivateDnsToggleTest {
         assertTrue(pumping { toggle.toggle() }.exceptionOrNull() is MissingPermissionException)
         assertEquals(PrivateDnsMode.OFF, manager.currentState().mode)
     }
+
+    @Test
+    fun `with cycling on, taps step through favourites`() {
+        runBlocking {
+            presets.setFavorite("dns.google", true)
+            presets.setFavorite("dns.quad9.net", true)
+            presets.setCycleFavorites(true)
+        }
+        try {
+            pumping { toggle.toggle() }
+            assertEquals("dns.google", manager.currentState().specifier)
+            pumping { toggle.toggle() }
+            assertEquals("dns.quad9.net", manager.currentState().specifier)
+            pumping { toggle.toggle() }
+            assertEquals(PrivateDnsMode.OFF, manager.currentState().mode)
+        } finally {
+            runBlocking {
+                presets.setCycleFavorites(false)
+                presets.setFavorite("dns.google", false)
+                presets.setFavorite("dns.quad9.net", false)
+            }
+        }
+    }
 }

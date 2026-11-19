@@ -14,6 +14,7 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import org.neteinstein.privatednschanger.MainActivity
 import org.neteinstein.privatednschanger.R
+import org.neteinstein.privatednschanger.automation.errorMessage
 import org.neteinstein.privatednschanger.data.DnsPresetsRepository
 import org.neteinstein.privatednschanger.data.PrivateDnsManager
 import org.neteinstein.privatednschanger.data.PrivateDnsToggle
@@ -21,7 +22,7 @@ import javax.inject.Inject
 
 /**
  * Quick settings tile (the buttons above the notification list): toggles Private DNS
- * between Off and the pre-configured hostname.
+ * between Off and the pre-configured hostname, or steps through your favourites.
  */
 @AndroidEntryPoint
 class PrivateDnsTileService : TileService() {
@@ -50,7 +51,7 @@ class PrivateDnsTileService : TileService() {
         }
         scope.launch {
             toggle.toggle().onFailure {
-                Toast.makeText(this@PrivateDnsTileService, it.message, Toast.LENGTH_LONG).show()
+                Toast.makeText(this@PrivateDnsTileService, errorMessage(this@PrivateDnsTileService, it), Toast.LENGTH_LONG).show()
             }
             updateTile()
         }
@@ -75,8 +76,8 @@ class PrivateDnsTileService : TileService() {
         tile.subtitle =
             when {
                 !dnsManager.hasPermission() -> getString(R.string.setup_needed)
-                on -> state.specifier
-                else -> getString(R.string.off_tap_for, presets.toggleHost())
+                on -> state.specifier?.let { presets.nameOf(it) }
+                else -> getString(R.string.off_tap_for, toggle.nextTarget(state)?.let { presets.nameOf(it) }.orEmpty())
             }
         tile.updateTile()
     }
