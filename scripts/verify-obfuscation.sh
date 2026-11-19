@@ -18,15 +18,20 @@ readonly KEPT_CLASSES=(
     "org.neteinstein.privatednschanger.MainActivity"
     "org.neteinstein.privatednschanger.tile.PrivateDnsTileService"
     "org.neteinstein.privatednschanger.widget.PrivateDnsWidgetReceiver"
+    "org.neteinstein.privatednschanger.shortcuts.ShortcutActivity"
+    "org.neteinstein.privatednschanger.automation.AutomationReceiver"
+    "org.neteinstein.privatednschanger.rules.NetworkRulesReceiver"
+    "org.neteinstein.privatednschanger.data.NotificationActionReceiver"
 )
 
 # Classes whose no-arg constructor is called reflectively:
-# - ToggleDnsAction: Glance stores the ActionCallback's class name in the widget's PendingIntent
+# - ToggleDnsAction, UseHostAction: Glance stores the ActionCallback's class name in the widget's PendingIntent
 #   and instantiates it by name when the widget is tapped. Without it, tapping does nothing.
 # - WorkDatabase_Impl: WorkManager (pulled in by Glance) opens its Room database at startup through
 #   its constructor; without it every launch crashes. app/proguard-rules.pro keeps it.
 readonly REFLECTIVE_CONSTRUCTORS=(
     "org.neteinstein.privatednschanger.widget.ToggleDnsAction"
+    "org.neteinstein.privatednschanger.widget.UseHostAction"
     "androidx.work.impl.WorkDatabase_Impl"
 )
 

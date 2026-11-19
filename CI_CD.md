@@ -32,8 +32,8 @@ and run Gradle with `--no-daemon --stacktrace`. PR Checks cancels superseded run
   `./gradlew ktlintFormat` fixes most findings.
 - **Minified Release** catches broken R8 keep rules before they reach `main` (`assembleDebug`
   never runs R8). The script checks that app classes were renamed, that the manifest components
-  (application, activity, tile service, widget receiver) kept their names, and that the classes
-  instantiated by name kept their no-arg constructors: the widget's Glance `ToggleDnsAction` and
+  (application, activities, tile service, widget and other receivers) kept their names, and that the classes
+  instantiated by name kept their no-arg constructors: the widget's Glance `ToggleDnsAction` and `UseHostAction`, and
   WorkManager's `WorkDatabase_Impl`.
 - **Unit Tests** are Robolectric tests (settings writes, permission handling, the toggle, the view
   model, the tile service) and Roborazzi screenshots compared with the goldens in

@@ -38,3 +38,10 @@
 -keepclassmembers class * implements androidx.glance.appwidget.action.ActionCallback {
     <init>();
 }
+
+# ── Shizuku ──────────────────────────────────────────────────────────────────
+# ShizukuGranter calls the private Shizuku.newProcess(String[], String[], String) reflectively to run
+# `pm grant`. Keep the method (and its name) so that lookup works in release builds.
+-keepclassmembers class rikka.shizuku.Shizuku {
+    private static rikka.shizuku.ShizukuRemoteProcess newProcess(java.lang.String[], java.lang.String[], java.lang.String);
+}

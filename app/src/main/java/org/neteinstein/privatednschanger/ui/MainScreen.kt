@@ -8,6 +8,7 @@ import android.content.Context
 import android.content.Intent
 import android.graphics.drawable.Icon
 import android.os.Build
+import android.text.format.DateFormat
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
@@ -27,11 +28,16 @@ import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.Shield
+import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material.icons.filled.Widgets
 import androidx.compose.material.icons.outlined.Shield
+import androidx.compose.material.icons.outlined.StarBorder
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -68,6 +74,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.ClipEntry
 import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
@@ -78,12 +86,18 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.launch
 import org.neteinstein.privatednschanger.R
-import org.neteinstein.privatednschanger.data.DnsFallbackSettings
+import org.neteinstein.privatednschanger.data.DnsHealthStatus
 import org.neteinstein.privatednschanger.data.DnsPreset
+import org.neteinstein.privatednschanger.data.DnsPresetsRepository
+import org.neteinstein.privatednschanger.data.PresetCategory
 import org.neteinstein.privatednschanger.data.PrivateDnsManager
 import org.neteinstein.privatednschanger.data.PrivateDnsMode
+import org.neteinstein.privatednschanger.pause.PauseController
+import org.neteinstein.privatednschanger.rules.RuleAction
+import org.neteinstein.privatednschanger.shizuku.ShizukuStatus
 import org.neteinstein.privatednschanger.tile.PrivateDnsTileService
 import org.neteinstein.privatednschanger.widget.PrivateDnsWidgetReceiver
+import java.util.Date
 
 @Composable
 fun MainScreen(
@@ -104,6 +118,11 @@ fun MainScreen(
 
     val notificationPermission =
         rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { }
+    val askForNotifications = {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
+        }
+    }
 
     MainContent(
         state = state,
@@ -111,18 +130,30 @@ fun MainScreen(
             MainActions(
                 onSetFallbackEnabled = { enabled ->
                     viewModel.setFallbackEnabled(enabled)
-                    if (enabled && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                        notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
-                    }
+                    if (enabled) askForNotifications()
                 },
                 onSetFallbackPeriod = viewModel::setFallbackPeriod,
                 onSetFallbackPeriodic = viewModel::setFallbackPeriodic,
                 onSetFallbackPeriodicMinutes = viewModel::setFallbackPeriodicMinutes,
                 onToggle = viewModel::toggle,
-                onUseHostname = viewModel::useHostname,
+                onUseHostname = { viewModel.useHostname(it) },
+                onUseNextDns = viewModel::useNextDns,
                 onRemoveCustom = viewModel::removeCustom,
+                onRenameCustom = viewModel::renameCustom,
+                onSetFavorite = viewModel::setFavorite,
+                onSetCycleFavorites = viewModel::setCycleFavorites,
+                onPause = { minutes ->
+                    viewModel.pause(minutes)
+                    askForNotifications()
+                },
+                onResume = viewModel::resume,
                 onDisable = viewModel::disable,
                 onSetAutomatic = viewModel::setAutomatic,
+                onGrantWithShizuku = viewModel::grantWithShizuku,
+                onSetRulesEnabled = viewModel::setRulesEnabled,
+                onSetRule = viewModel::setRule,
+                onSetAutomationEnabled = viewModel::setAutomationEnabled,
+                onRegenerateToken = viewModel::regenerateAutomationToken,
                 onAddWidget = { requestPinWidget(context) },
                 onAddTile = { requestAddTile(context) },
                 onOpenPrivacyPolicy = { openUrl(context, PRIVACY_POLICY_URL) },
@@ -137,13 +168,24 @@ fun MainScreen(
 data class MainActions(
     val onToggle: () -> Unit = {},
     val onUseHostname: (String) -> Unit = {},
+    val onUseNextDns: (String) -> Unit = {},
     val onRemoveCustom: (String) -> Unit = {},
+    val onRenameCustom: (host: String, name: String) -> Unit = { _, _ -> },
+    val onSetFavorite: (host: String, favorite: Boolean) -> Unit = { _, _ -> },
+    val onSetCycleFavorites: (Boolean) -> Unit = {},
+    val onPause: (minutes: Int) -> Unit = {},
+    val onResume: () -> Unit = {},
     val onDisable: () -> Unit = {},
     val onSetAutomatic: () -> Unit = {},
+    val onGrantWithShizuku: () -> Unit = {},
     val onSetFallbackEnabled: (Boolean) -> Unit = {},
     val onSetFallbackPeriod: (Int) -> Unit = {},
     val onSetFallbackPeriodic: (Boolean) -> Unit = {},
     val onSetFallbackPeriodicMinutes: (Int) -> Unit = {},
+    val onSetRulesEnabled: (Boolean) -> Unit = {},
+    val onSetRule: (RuleTarget, RuleAction) -> Unit = { _, _ -> },
+    val onSetAutomationEnabled: (Boolean) -> Unit = {},
+    val onRegenerateToken: () -> Unit = {},
     val onAddWidget: () -> Unit = {},
     val onAddTile: () -> Unit = {},
     val onOpenPrivacyPolicy: () -> Unit = {},
@@ -161,16 +203,11 @@ fun MainContent(
 ) {
     Scaffold(
         modifier = modifier,
-        topBar = { TopAppBar(title = { Text("Private DNS") }) },
+        topBar = { TopAppBar(title = { Text(stringResource(R.string.tile_label)) }) },
         snackbarHost = { SnackbarHost(snackbarHostState) },
     ) { padding ->
-        var hostInput by rememberSaveable { mutableStateOf("") }
         val enabled = state.hasPermission
-        val valid = PrivateDnsManager.isValidHostname(hostInput)
-        val submitHost = {
-            actions.onUseHostname(hostInput)
-            hostInput = ""
-        }
+        var renaming by rememberSaveable { mutableStateOf<String?>(null) }
 
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
@@ -184,62 +221,69 @@ fun MainContent(
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             if (!state.hasPermission) {
-                item { PermissionCard(state.grantCommand) }
+                item { PermissionCard(state.grantCommand, state.shizuku, actions.onGrantWithShizuku) }
             }
 
             item { ToggleCard(state, enabled = enabled, onToggle = actions.onToggle) }
 
+            if (enabled && (state.isOn || state.pause != null)) {
+                item { PauseRow(state, onPause = actions.onPause, onResume = actions.onResume) }
+            }
+
             item { AddShortcutsRow(canAddTile, actions.onAddWidget, actions.onAddTile) }
 
             item {
-                SectionTitle("Provider for the widget and tile")
+                SectionTitle(stringResource(R.string.section_provider))
                 Text(
-                    "Tap a provider to make it the one the widget and quick settings tile turn on.",
+                    stringResource(R.string.section_provider_hint),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
-            items(state.presets, key = { it.host }) { preset ->
-                PresetRow(
-                    preset = preset,
-                    selected = state.toggleHost == preset.host,
-                    enabled = enabled,
-                    onClick = { actions.onUseHostname(preset.host) },
-                    onDelete = { actions.onRemoveCustom(preset.host) },
-                )
+            PresetCategory.entries.forEach { category ->
+                val presets = state.presets.filter { it.category == category }
+                if (presets.isEmpty()) return@forEach
+                item(key = "category:$category") { CategoryTitle(category) }
+                items(presets, key = { it.host }) { preset ->
+                    PresetRow(
+                        preset = preset,
+                        selected = state.toggleHost == preset.host,
+                        favorite = preset.host in state.favorites,
+                        enabled = enabled,
+                        onClick = { actions.onUseHostname(preset.host) },
+                        onFavorite = { actions.onSetFavorite(preset.host, it) },
+                        onRename = { renaming = preset.host },
+                        onDelete = { actions.onRemoveCustom(preset.host) },
+                    )
+                }
             }
 
             item {
-                SectionTitle("Custom provider")
-                OutlinedTextField(
-                    value = hostInput,
-                    onValueChange = { hostInput = it.trim() },
-                    modifier = Modifier.fillMaxWidth(),
-                    label = { Text("Hostname, e.g. abc123.dns.nextdns.io") },
-                    singleLine = true,
-                    isError = hostInput.isNotEmpty() && !valid,
-                    supportingText = {
-                        if (hostInput.isNotEmpty() && !valid) Text("Not a valid hostname")
+                ListItem(
+                    headlineContent = { Text(stringResource(R.string.cycle_title)) },
+                    supportingContent = {
+                        Text(
+                            if (state.favorites.size < 2) {
+                                stringResource(R.string.cycle_hint_need_favorites)
+                            } else {
+                                stringResource(R.string.cycle_hint)
+                            },
+                        )
                     },
-                    keyboardOptions =
-                        KeyboardOptions(
-                            keyboardType = KeyboardType.Uri,
-                            imeAction = ImeAction.Done,
-                        ),
-                    keyboardActions =
-                        KeyboardActions(onDone = {
-                            if (valid && enabled) submitHost()
-                        }),
+                    trailingContent = {
+                        Switch(
+                            checked = state.cycleFavorites,
+                            onCheckedChange = actions.onSetCycleFavorites,
+                        )
+                    },
+                    colors = ListItemDefaults.colors(containerColor = Color.Transparent),
                 )
-                Button(
-                    onClick = submitHost,
-                    enabled = enabled && valid,
-                    modifier = Modifier.fillMaxWidth(),
-                ) { Text("Add and use") }
             }
 
+            item { CustomProviderSection(enabled, actions.onUseHostname, actions.onUseNextDns) }
+
             item {
-                SectionTitle("Advanced: system mode")
+                SectionTitle(stringResource(R.string.section_system_mode))
                 val selected = state.dns?.mode
                 SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
                     val modes = PrivateDnsMode.entries
@@ -255,10 +299,12 @@ fun MainContent(
                                 }
                             },
                             shape = SegmentedButtonDefaults.itemShape(index, modes.size),
-                        ) { Text(mode.label) }
+                        ) { Text(modeLabel(mode)) }
                     }
                 }
             }
+
+            item { NetworkRulesSection(state.rules, actions.onSetRulesEnabled, actions.onSetRule) }
 
             item {
                 FallbackSection(
@@ -274,14 +320,35 @@ fun MainContent(
             }
 
             item {
+                AutomationSection(
+                    enabled = state.automationEnabled,
+                    token = state.automationToken,
+                    onEnabledChange = actions.onSetAutomationEnabled,
+                    onRegenerate = actions.onRegenerateToken,
+                )
+            }
+
+            item {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.Center,
                 ) {
-                    TextButton(onClick = actions.onOpenPrivacyPolicy) { Text("Privacy policy") }
-                    TextButton(onClick = actions.onOpenSource) { Text("Source code") }
+                    TextButton(onClick = actions.onOpenPrivacyPolicy) { Text(stringResource(R.string.privacy_policy)) }
+                    TextButton(onClick = actions.onOpenSource) { Text(stringResource(R.string.source_code)) }
                 }
             }
+        }
+
+        renaming?.let { host ->
+            RenameDialog(
+                current = state.nameOf(host).takeIf { it != host }.orEmpty(),
+                host = host,
+                onDismiss = { renaming = null },
+                onConfirm = {
+                    actions.onRenameCustom(host, it)
+                    renaming = null
+                },
+            )
         }
     }
 }
@@ -300,21 +367,38 @@ private fun openUrl(
     }
 }
 
-private val PrivateDnsMode.label: String
-    get() =
-        when (this) {
-            PrivateDnsMode.OFF -> "Off"
-            PrivateDnsMode.AUTOMATIC -> "Automatic"
-            PrivateDnsMode.HOSTNAME -> "Hostname"
-        }
+@Composable
+internal fun modeLabel(mode: PrivateDnsMode): String =
+    when (mode) {
+        PrivateDnsMode.OFF -> stringResource(R.string.mode_off)
+        PrivateDnsMode.AUTOMATIC -> stringResource(R.string.mode_automatic)
+        PrivateDnsMode.HOSTNAME -> stringResource(R.string.mode_hostname)
+    }
 
 @Composable
-private fun SectionTitle(text: String) {
+internal fun SectionTitle(text: String) {
     Text(
         text,
         style = MaterialTheme.typography.titleSmall,
         color = MaterialTheme.colorScheme.primary,
         modifier = Modifier.padding(bottom = 8.dp),
+    )
+}
+
+@Composable
+private fun CategoryTitle(category: PresetCategory) {
+    Text(
+        stringResource(
+            when (category) {
+                PresetCategory.STANDARD -> R.string.category_standard
+                PresetCategory.BLOCKING -> R.string.category_blocking
+                PresetCategory.FAMILY -> R.string.category_family
+                PresetCategory.CUSTOM -> R.string.category_custom
+            },
+        ),
+        style = MaterialTheme.typography.labelLarge,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier.padding(top = 4.dp),
     )
 }
 
@@ -354,89 +438,188 @@ private fun ToggleCard(
                 Text(
                     when {
                         dns == null -> "…"
-                        state.isOn -> "On"
-                        dns.mode == PrivateDnsMode.AUTOMATIC -> "Automatic"
-                        else -> "Off"
+                        state.isOn -> stringResource(R.string.status_on)
+                        state.pause != null -> stringResource(R.string.status_paused)
+                        dns.mode == PrivateDnsMode.AUTOMATIC -> stringResource(R.string.mode_automatic)
+                        else -> stringResource(R.string.status_off)
                     },
                     style = MaterialTheme.typography.headlineSmall,
                 )
                 Text(
-                    if (state.isOn) dns?.specifier.orEmpty() else "Turns on: ${state.toggleHost}",
+                    if (state.isOn) {
+                        state.nameOf(dns?.specifier).orEmpty()
+                    } else {
+                        stringResource(R.string.turns_on, state.nameOf(state.toggleHost).orEmpty())
+                    },
                     style = MaterialTheme.typography.bodyMedium,
                 )
+                HealthLine(state)
             }
             Switch(checked = state.isOn, onCheckedChange = { onToggle() }, enabled = enabled)
         }
     }
 }
 
+/** What Android says about the connection through the provider in use. */
 @Composable
-private fun FallbackSection(
-    enabled: Boolean,
-    periodSeconds: Int,
-    periodic: Boolean,
-    periodicMinutes: Int,
-    onEnabledChange: (Boolean) -> Unit,
-    onPeriodChange: (Int) -> Unit,
-    onPeriodicChange: (Boolean) -> Unit,
-    onPeriodicMinutesChange: (Int) -> Unit,
-) {
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        SectionTitle("DNS failure detection")
-        ListItem(
-            headlineContent = { Text("Revert to Automatic when DNS fails") },
-            supportingContent = {
-                Text(
-                    "If you stay connected but your Private DNS provider stops answering, switch " +
-                        "to Automatic and show a notification. Turn Private DNS back on yourself.",
-                )
+private fun HealthLine(state: MainUiState) {
+    val text =
+        when {
+            state.verifyingHost != null -> stringResource(R.string.health_testing)
+            state.health == DnsHealthStatus.WORKING -> stringResource(R.string.health_working)
+            state.health == DnsHealthStatus.NOT_WORKING -> stringResource(R.string.health_not_working)
+            state.health == DnsHealthStatus.OFFLINE -> stringResource(R.string.health_offline)
+            else -> return
+        }
+    Text(
+        text,
+        style = MaterialTheme.typography.bodySmall,
+        color =
+            if (state.health == DnsHealthStatus.NOT_WORKING && state.verifyingHost == null) {
+                MaterialTheme.colorScheme.error
+            } else {
+                MaterialTheme.colorScheme.onSurfaceVariant
             },
-            trailingContent = { Switch(checked = enabled, onCheckedChange = onEnabledChange) },
-            colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-        )
-        if (enabled) {
+        modifier = Modifier.padding(top = 4.dp),
+    )
+}
+
+@Composable
+private fun PauseRow(
+    state: MainUiState,
+    onPause: (Int) -> Unit,
+    onResume: () -> Unit,
+) {
+    val pause = state.pause
+    val context = LocalContext.current
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Icon(Icons.Filled.Pause, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+        if (pause != null) {
             Text(
-                "Wait before reverting",
+                stringResource(R.string.paused_until, DateFormat.getTimeFormat(context).format(Date(pause.untilMillis))),
                 style = MaterialTheme.typography.bodyMedium,
+                modifier = Modifier.weight(1f),
             )
-            val options = (DnsFallbackSettings.PERIOD_OPTIONS + periodSeconds).distinct().sorted()
-            SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-                options.forEachIndexed { index, seconds ->
-                    SegmentedButton(
-                        selected = periodSeconds == seconds,
-                        onClick = { onPeriodChange(seconds) },
-                        shape = SegmentedButtonDefaults.itemShape(index, options.size),
-                    ) { Text(periodLabel(seconds)) }
-                }
-            }
-            ListItem(
-                headlineContent = { Text("Also check periodically") },
-                supportingContent = {
-                    Text(
-                        "Asks Android to re-test the connection on a schedule, so a provider that stops " +
-                            "working while the phone is idle is caught too. Uses a little battery.",
-                    )
-                },
-                trailingContent = { Switch(checked = periodic, onCheckedChange = onPeriodicChange) },
-                colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-            )
-            if (periodic) {
-                val minutes = (DnsFallbackSettings.PERIODIC_OPTIONS + periodicMinutes).distinct().sorted()
-                SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-                    minutes.forEachIndexed { index, m ->
-                        SegmentedButton(
-                            selected = periodicMinutes == m,
-                            onClick = { onPeriodicMinutesChange(m) },
-                            shape = SegmentedButtonDefaults.itemShape(index, minutes.size),
-                        ) { Text(if (m % 60 == 0) "${m / 60} h" else "$m min") }
-                    }
+            Button(onClick = onResume) { Text(stringResource(R.string.resume_now)) }
+        } else {
+            Text(stringResource(R.string.pause_for), style = MaterialTheme.typography.bodyMedium)
+            PauseController.OPTIONS.forEach { minutes ->
+                OutlinedButton(onClick = { onPause(minutes) }, contentPadding = PaddingValues(horizontal = 12.dp)) {
+                    Text(durationLabel(minutes))
                 }
             }
         }
     }
 }
 
-internal fun periodLabel(seconds: Int): String = if (seconds % 60 == 0) "${seconds / 60} min" else "$seconds s"
+@Composable
+internal fun durationLabel(minutes: Int): String =
+    if (minutes % 60 == 0) {
+        pluralStringResource(R.plurals.duration_hours, minutes / 60, minutes / 60)
+    } else {
+        pluralStringResource(R.plurals.duration_minutes, minutes, minutes)
+    }
+
+@Composable
+private fun CustomProviderSection(
+    enabled: Boolean,
+    onUseHostname: (String) -> Unit,
+    onUseNextDns: (String) -> Unit,
+) {
+    var hostInput by rememberSaveable { mutableStateOf("") }
+    var nextDnsInput by rememberSaveable { mutableStateOf("") }
+    val valid = PrivateDnsManager.isValidHostname(hostInput)
+    val validId = DnsPresetsRepository.isValidNextDnsId(nextDnsInput)
+    val submitHost = {
+        onUseHostname(hostInput)
+        hostInput = ""
+    }
+    val submitId = {
+        onUseNextDns(nextDnsInput)
+        nextDnsInput = ""
+    }
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        SectionTitle(stringResource(R.string.section_custom))
+        OutlinedTextField(
+            value = hostInput,
+            onValueChange = { hostInput = it.trim() },
+            modifier = Modifier.fillMaxWidth(),
+            label = { Text(stringResource(R.string.hostname_label)) },
+            singleLine = true,
+            isError = hostInput.isNotEmpty() && !valid,
+            supportingText = {
+                if (hostInput.isNotEmpty() && !valid) Text(stringResource(R.string.hostname_invalid))
+            },
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, imeAction = ImeAction.Done),
+            keyboardActions = KeyboardActions(onDone = { if (valid && enabled) submitHost() }),
+        )
+        Button(
+            onClick = submitHost,
+            enabled = enabled && valid,
+            modifier = Modifier.fillMaxWidth(),
+        ) { Text(stringResource(R.string.add_and_use)) }
+        Text(
+            stringResource(R.string.custom_test_hint),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+
+        OutlinedTextField(
+            value = nextDnsInput,
+            onValueChange = { nextDnsInput = it.trim() },
+            modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+            label = { Text(stringResource(R.string.nextdns_label)) },
+            singleLine = true,
+            isError = nextDnsInput.isNotEmpty() && !validId,
+            supportingText = {
+                Text(
+                    if (nextDnsInput.isNotEmpty() && !validId) {
+                        stringResource(R.string.nextdns_invalid)
+                    } else {
+                        stringResource(R.string.nextdns_hint)
+                    },
+                )
+            },
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Ascii, imeAction = ImeAction.Done),
+            keyboardActions = KeyboardActions(onDone = { if (validId && enabled) submitId() }),
+        )
+        OutlinedButton(
+            onClick = submitId,
+            enabled = enabled && validId,
+            modifier = Modifier.fillMaxWidth(),
+        ) { Text(stringResource(R.string.nextdns_add)) }
+    }
+}
+
+@Composable
+private fun RenameDialog(
+    current: String,
+    host: String,
+    onDismiss: () -> Unit,
+    onConfirm: (String) -> Unit,
+) {
+    var name by rememberSaveable { mutableStateOf(current) }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.rename_title)) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(host, fontFamily = FontFamily.Monospace, style = MaterialTheme.typography.bodySmall)
+                OutlinedTextField(
+                    value = name,
+                    onValueChange = { name = it },
+                    label = { Text(stringResource(R.string.rename_label)) },
+                    singleLine = true,
+                )
+            }
+        },
+        confirmButton = { TextButton(onClick = { onConfirm(name) }) { Text(stringResource(R.string.save)) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
+    )
+}
 
 @Composable
 private fun AddShortcutsRow(
@@ -451,7 +634,7 @@ private fun AddShortcutsRow(
         ) {
             Icon(Icons.Filled.Widgets, contentDescription = null)
             Spacer(Modifier.size(8.dp))
-            Text("Add widget")
+            Text(stringResource(R.string.add_widget))
         }
         if (canAddTile) {
             OutlinedButton(
@@ -460,7 +643,7 @@ private fun AddShortcutsRow(
             ) {
                 Icon(Icons.Filled.Tune, contentDescription = null)
                 Spacer(Modifier.size(8.dp))
-                Text("Add quick tile")
+                Text(stringResource(R.string.add_tile))
             }
         }
     }
@@ -478,7 +661,11 @@ private fun requestPinWidget(context: Context) {
 }
 
 @Composable
-private fun PermissionCard(command: String) {
+private fun PermissionCard(
+    command: String,
+    shizuku: ShizukuStatus,
+    onGrantWithShizuku: () -> Unit,
+) {
     val clipboard = LocalClipboard.current
     val scope = rememberCoroutineScope()
     Card(
@@ -492,12 +679,9 @@ private fun PermissionCard(command: String) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Filled.Warning, contentDescription = null)
                 Spacer(Modifier.size(8.dp))
-                Text("Permission required", style = MaterialTheme.typography.titleMedium)
+                Text(stringResource(R.string.permission_title), style = MaterialTheme.typography.titleMedium)
             }
-            Text(
-                "Changing Private DNS needs WRITE_SECURE_SETTINGS, which can only be granted " +
-                    "over ADB. Enable USB debugging, connect the phone and run once:",
-            )
+            Text(stringResource(R.string.permission_body))
             SelectionContainer {
                 Text(
                     command,
@@ -514,17 +698,19 @@ private fun PermissionCard(command: String) {
             }) {
                 Icon(Icons.Filled.ContentCopy, contentDescription = null)
                 Spacer(Modifier.size(8.dp))
-                Text("Copy command")
+                Text(stringResource(R.string.copy_command))
             }
-            Text(
-                "• The grant survives reboots and app updates; it is only lost if you uninstall " +
-                    "the app or clear its data.\n" +
-                    "• Xiaomi / MIUI / HyperOS: also enable \"USB debugging (Security settings)\" " +
-                    "in Developer options, or the grant fails with a SecurityException.\n" +
-                    "• No PC? On Android 11+ use Wireless debugging and run the command from a " +
-                    "terminal app on the phone, or grant it with Shizuku.",
-                style = MaterialTheme.typography.bodySmall,
-            )
+            Text(stringResource(R.string.permission_shizuku), style = MaterialTheme.typography.bodyMedium)
+            Button(onClick = onGrantWithShizuku) { Text(stringResource(R.string.grant_with_shizuku)) }
+            if (shizuku != ShizukuStatus.READY) {
+                Text(
+                    stringResource(
+                        if (shizuku == ShizukuStatus.TOO_OLD) R.string.shizuku_too_old else R.string.shizuku_not_running,
+                    ),
+                    style = MaterialTheme.typography.bodySmall,
+                )
+            }
+            Text(stringResource(R.string.permission_notes), style = MaterialTheme.typography.bodySmall)
         }
     }
 }
@@ -533,8 +719,11 @@ private fun PermissionCard(command: String) {
 private fun PresetRow(
     preset: DnsPreset,
     selected: Boolean,
+    favorite: Boolean,
     enabled: Boolean,
     onClick: () -> Unit,
+    onFavorite: (Boolean) -> Unit,
+    onRename: () -> Unit,
     onDelete: () -> Unit,
 ) {
     Card(onClick = onClick, enabled = enabled) {
@@ -549,16 +738,29 @@ private fun PresetRow(
             leadingContent = {
                 RadioButton(selected = selected, onClick = null, enabled = enabled)
             },
-            trailingContent =
-                if (!preset.builtIn) {
-                    {
+            trailingContent = {
+                Row {
+                    IconButton(onClick = { onFavorite(!favorite) }) {
+                        Icon(
+                            if (favorite) Icons.Filled.Star else Icons.Outlined.StarBorder,
+                            contentDescription =
+                                stringResource(
+                                    if (favorite) R.string.unstar_provider else R.string.star_provider,
+                                    preset.name,
+                                ),
+                            tint = if (favorite) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    if (!preset.builtIn) {
+                        IconButton(onClick = onRename) {
+                            Icon(Icons.Filled.Edit, contentDescription = stringResource(R.string.rename_provider, preset.name))
+                        }
                         IconButton(onClick = onDelete) {
-                            Icon(Icons.Filled.Delete, contentDescription = "Remove ${preset.host}")
+                            Icon(Icons.Filled.Delete, contentDescription = stringResource(R.string.remove_provider, preset.host))
                         }
                     }
-                } else {
-                    null
-                },
+                }
+            },
             colors = ListItemDefaults.colors(containerColor = Color.Transparent),
         )
     }

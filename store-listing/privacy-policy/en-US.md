@@ -1,6 +1,6 @@
 # Privacy policy: Private DNS Changer
 
-_Last updated: 3 November 2026_
+_Last updated: 19 November 2026_
 
 Private DNS Changer ("the app") is an open-source Android app that turns the system's Private DNS
 setting on and off. This policy explains what the app does with data. In short: **it collects
@@ -11,7 +11,11 @@ nothing, and it cannot send anything off your device.**
 On your device only, in the app's private storage:
 
 - the DNS provider hostname you chose for the widget and Quick Settings tile;
-- any custom provider hostnames you added.
+- any custom provider hostnames you added, the names you gave them, and which providers you starred;
+- your settings: network rules (by network type: Wi-Fi, mobile data, VPN), a running pause and the
+  provider it brings back, and the optional features below;
+- two random tokens: one that only the app's own launcher shortcuts use, and, if you turn on
+  automation, one you copy into your automation app.
 
 The app also reads and writes two Android system settings, `private_dns_mode` and
 `private_dns_specifier`. These are the same settings that *Settings → Network → Private DNS* changes.
@@ -35,12 +39,19 @@ own privacy policy applies to it.
   command; the app cannot grant it to itself.
 - `ACCESS_NETWORK_STATE`: lets the optional "revert to Automatic when DNS fails" feature (off by
   default) read whether Android considers your connection working. It does not give the app network
-  access, and the app never sends or inspects your traffic.
-- `POST_NOTIFICATIONS`: used only to tell you when that optional feature switched Private DNS to
-  Automatic.
-- `RECEIVE_BOOT_COMPLETED`: restarts that optional feature after a reboot.
+  access, and the app never sends or inspects your traffic. The same permission lets the optional
+  network rules see whether you're on Wi-Fi, mobile data or a VPN (not which network), and lets the
+  app show whether Android could reach your provider.
+- `POST_NOTIFICATIONS`: used to tell you when that optional feature switched Private DNS to
+  Automatic, and for the countdown while Private DNS is paused.
+- `RECEIVE_BOOT_COMPLETED`: restarts the optional features after a reboot.
+- Shizuku (optional): if you use the "Grant with Shizuku" button, the app asks Shizuku, an app you
+  installed yourself, to run the same `pm grant` command. Shizuku shows its own permission prompt
+  first. Nothing else is done through it.
+- Automation (optional, off by default): other apps on your phone can change Private DNS only if you
+  turn this on and they send the token shown in the app. Nothing is sent off the device.
 - `WAKE_LOCK`, `FOREGROUND_SERVICE`: added by Android's WorkManager library, which the home screen
-  widget framework (Jetpack Glance) and the optional feature use to schedule work. They do not give
+  widget framework (Jetpack Glance), the pause timer and the optional features use to schedule work. They do not give
   the app network access.
 
 ## Backups

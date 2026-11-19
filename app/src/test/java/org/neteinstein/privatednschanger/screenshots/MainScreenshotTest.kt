@@ -70,7 +70,7 @@ class MainScreenshotTest {
             ),
             dark = true,
         )
-        composeRule.onNodeWithText("Turns on: one.one.one.one").assertIsDisplayed()
+        composeRule.onNodeWithText("Turns on: Cloudflare").assertIsDisplayed()
         composeRule.onRoot().captureRoboImage("src/test/screenshots/main_off_dark.png")
     }
 

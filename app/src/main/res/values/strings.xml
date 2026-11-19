@@ -1,11 +1,155 @@
 <resources>
-    <string name="app_name">Private DNS Changer</string>
+    <string name="app_name" translatable="false">Private DNS Changer</string>
     <string name="tile_label">Private DNS</string>
     <string name="setup_needed">Setup needed</string>
     <string name="off_tap_for">Off · tap for %1$s</string>
     <string name="widget_description">Turn your Private DNS on or off with one tap</string>
+    <string name="widget_content_description">Private DNS: %1$s</string>
+    <string name="widget_no_favorites">Star providers in the app to pick them here.</string>
+
+    <!-- States and modes -->
+    <string name="status_on">On</string>
+    <string name="status_off">Off</string>
+    <string name="status_paused">Paused</string>
+    <string name="mode_off">Off</string>
+    <string name="mode_automatic">Automatic</string>
+    <string name="mode_hostname">Hostname</string>
+    <string name="turns_on">Turns on: %1$s</string>
+
+    <!-- Connection health, from Android's own check of the connection -->
+    <string name="health_testing">Testing the connection…</string>
+    <string name="health_working">Working: Android checked the connection through it</string>
+    <string name="health_not_working">Not answering: you\'re connected, but Android can\'t get through</string>
+    <string name="health_offline">Offline</string>
+
+    <!-- Pause -->
+    <string name="pause_for">Pause</string>
+    <string name="paused_until">Off until %1$s</string>
+    <string name="resume_now">Resume now</string>
+    <string name="pause_channel_name">Pause</string>
+    <string name="pause_notification_title">Private DNS paused</string>
+    <string name="pause_notification_text">%1$s comes back when the timer ends.</string>
+    <plurals name="duration_minutes">
+        <item quantity="one">%d min</item>
+        <item quantity="other">%d min</item>
+    </plurals>
+    <plurals name="duration_hours">
+        <item quantity="one">%d h</item>
+        <item quantity="other">%d h</item>
+    </plurals>
+    <plurals name="duration_seconds">
+        <item quantity="one">%d s</item>
+        <item quantity="other">%d s</item>
+    </plurals>
+
+    <!-- Providers -->
+    <string name="section_provider">Provider for the widget and tile</string>
+    <string name="section_provider_hint">Tap a provider to use it and make it the one the widget and quick settings tile turn on. Star the ones you switch between.</string>
+    <string name="category_standard">Standard</string>
+    <string name="category_blocking">Ad and malware blocking</string>
+    <string name="category_family">Family (adult content blocking)</string>
+    <string name="category_custom">Your providers</string>
+    <string name="star_provider">Add %1$s to favourites</string>
+    <string name="unstar_provider">Remove %1$s from favourites</string>
+    <string name="rename_provider">Rename %1$s</string>
+    <string name="remove_provider">Remove %1$s</string>
+    <string name="rename_title">Rename provider</string>
+    <string name="rename_label">Name (empty shows the hostname)</string>
+    <string name="save">Save</string>
+    <string name="cancel">Cancel</string>
+    <string name="cycle_title">Tap cycles through favourites</string>
+    <string name="cycle_hint">Each tap on the widget or tile moves to the next starred provider, then to Off.</string>
+    <string name="cycle_hint_need_favorites">Star at least two providers to use this.</string>
+
+    <!-- Custom provider -->
+    <string name="section_custom">Custom provider</string>
+    <string name="hostname_label">Hostname, e.g. dns.example.com</string>
+    <string name="hostname_invalid">Not a valid hostname</string>
+    <string name="add_and_use">Add and use</string>
+    <string name="custom_test_hint">After switching, the app watches Android test the new provider. If the connection stops working, it switches back.</string>
+    <string name="nextdns_label">NextDNS configuration ID</string>
+    <string name="nextdns_hint">The ID on your NextDNS setup page, e.g. abc123</string>
+    <string name="nextdns_invalid">Letters and digits only</string>
+    <string name="nextdns_add">Add NextDNS</string>
+    <string name="nextdns_name">NextDNS (%1$s)</string>
+
+    <string name="section_system_mode">Advanced: system mode</string>
+
+    <!-- Network rules -->
+    <string name="section_rules">Network rules</string>
+    <string name="rules_title">Change Private DNS by network</string>
+    <string name="rules_hint">For example, off on Wi-Fi where your router or Pi-hole filters, and your provider on mobile data. Rules apply when you move to another network, so a change you make yourself stays until then.</string>
+    <string name="rule_wifi">On Wi-Fi</string>
+    <string name="rule_cellular">On mobile data</string>
+    <string name="rule_vpn">While a VPN is on</string>
+    <string name="rule_action_provider">Provider</string>
+
+    <!-- Failure detection -->
+    <string name="section_fallback">DNS failure detection</string>
+    <string name="fallback_switch">Revert to Automatic when DNS fails</string>
+    <string name="fallback_hint">If you stay connected but your Private DNS provider stops answering, switch to Automatic and show a notification with a button to bring the provider back.</string>
+    <string name="fallback_wait">Wait before reverting</string>
+    <string name="fallback_periodic">Also check periodically</string>
+    <string name="fallback_periodic_hint">Asks Android to re-test the connection on a schedule, so a provider that stops working while the phone is idle is caught too. Uses a little battery.</string>
     <string name="fallback_channel_name">DNS problems</string>
     <string name="fallback_title">Private DNS switched to Automatic</string>
-    <string name="fallback_text">You were connected, but %1$s wasn\'t answering, so Private DNS was set to Automatic. Re-enable your provider in the app when it works again.</string>
+    <string name="fallback_text">You were connected, but %1$s wasn\'t answering, so Private DNS was set to Automatic.</string>
     <string name="fallback_unknown_host">your DNS provider</string>
+    <string name="fallback_action_restore">Restore provider</string>
+    <string name="fallback_action_keep">Keep Automatic</string>
+
+    <!-- Automation -->
+    <string name="section_automation">Automation</string>
+    <string name="automation_title">Allow automation apps</string>
+    <string name="automation_hint">Lets Tasker, MacroDroid and similar apps change Private DNS with a broadcast that carries the token below.</string>
+    <string name="automation_token">Token</string>
+    <string name="copy">Copy</string>
+    <string name="automation_new_token">New token</string>
+    <string name="automation_help" translatable="false">Package: org.neteinstein.privatednschanger\nClass: org.neteinstein.privatednschanger.automation.AutomationReceiver\nTarget: Broadcast Receiver\nAction: org.neteinstein.privatednschanger.action.…\n  TURN_ON (extra host, optional)\n  TURN_OFF · SET_AUTOMATIC · TOGGLE\n  PAUSE (extra minutes, default 15) · RESUME\nExtra: token:&lt;token&gt;</string>
+
+    <!-- Widget and tile buttons -->
+    <string name="add_widget">Add widget</string>
+    <string name="add_tile">Add quick tile</string>
+
+    <!-- Permission -->
+    <string name="permission_title">Permission required</string>
+    <string name="permission_body">Changing Private DNS needs WRITE_SECURE_SETTINGS, which can only be granted over ADB. Enable USB debugging, connect the phone and run once:</string>
+    <string name="copy_command">Copy command</string>
+    <string name="permission_shizuku">No computer? If you use Shizuku, the app can run the command through it.</string>
+    <string name="grant_with_shizuku">Grant with Shizuku</string>
+    <string name="shizuku_not_running">Shizuku isn\'t running. Install it and start it first.</string>
+    <string name="shizuku_too_old">This Shizuku version is too old. Update it first.</string>
+    <string name="permission_notes">• The grant survives reboots and app updates; it is only lost if you uninstall the app or clear its data.\n• Xiaomi / MIUI / HyperOS: also enable \"USB debugging (Security settings)\" in Developer options, or the grant fails with a SecurityException.\n• On Android 11+ you can also use Wireless debugging and run the command from a terminal app on the phone.</string>
+
+    <string name="privacy_policy">Privacy policy</string>
+    <string name="source_code">Source code</string>
+
+    <!-- Messages -->
+    <string name="msg_set_to">Private DNS set to %1$s</string>
+    <string name="msg_turned_off">Private DNS turned off</string>
+    <string name="msg_set_automatic">Private DNS set to Automatic</string>
+    <plurals name="msg_paused">
+        <item quantity="one">Private DNS off for %d minute</item>
+        <item quantity="other">Private DNS off for %d minutes</item>
+    </plurals>
+    <string name="msg_resumed">Private DNS is back on</string>
+    <string name="msg_verified">%1$s works</string>
+    <string name="msg_verify_offline">Couldn\'t test %1$s: you\'re offline</string>
+    <string name="msg_verify_failed">%1$s didn\'t answer, so Private DNS went back to %2$s</string>
+    <string name="msg_shizuku_granted">Permission granted through Shizuku</string>
+    <string name="msg_shizuku_not_running">Shizuku isn\'t running</string>
+    <string name="msg_shizuku_denied">Shizuku access was denied</string>
+    <string name="msg_shizuku_failed">Shizuku couldn\'t grant the permission</string>
+    <string name="error_missing_permission">WRITE_SECURE_SETTINGS isn\'t granted. Run: %1$s</string>
+    <string name="error_change_failed">Couldn\'t change Private DNS</string>
+
+    <!-- Launcher shortcuts -->
+    <string name="shortcut_off_short">Turn off</string>
+    <string name="shortcut_off_long">Turn Private DNS off</string>
+    <string name="shortcut_pause_short">Pause</string>
+    <plurals name="shortcut_pause_long">
+        <item quantity="one">Pause Private DNS for %d minute</item>
+        <item quantity="other">Pause Private DNS for %d minutes</item>
+    </plurals>
+    <string name="shortcut_use_long">Use %1$s</string>
 </resources>

@@ -4,7 +4,13 @@ One-tap on/off for Android's **Private DNS**, set to a provider you choose in ad
 
 - **Home screen widget:** tap to turn Private DNS on (using your chosen provider) or off.
 - **Quick Settings tile:** the same toggle in the buttons above the notification list.
-- **In-app:** pick the provider (Cloudflare, Google, Quad9, AdGuard, Mullvad or your own hostname, e.g. NextDNS) and use the big on/off switch.
+- **In-app:** pick the provider (Cloudflare, Google, Quad9, Mullvad, Control D, ad-blocking and family filters, a NextDNS configuration ID or your own hostname) and use the big on/off switch.
+- **Favourites:** star providers; a tap on the widget or tile can step through them, and the 2×2 widget lists them.
+- **Pause:** Private DNS off for 5 min, 15 min or 1 h, then back on by itself (from the app, a launcher shortcut or automation).
+- **Network rules:** e.g. off on Wi-Fi, your provider on mobile data or while a VPN is on.
+- **Safe switching:** after you pick a provider the app watches Android test it, and switches back if the connection stops working. The main screen shows whether the provider in use is answering.
+- **Launcher shortcuts and automation** (Tasker, MacroDroid), protected by a token.
+- English and Portuguese.
 
 Built with Kotlin, Jetpack Compose (Material 3), Hilt, DataStore and the Gradle Kotlin DSL with a version catalog (AGP 9.5, Kotlin 2.4, Gradle 9.8).
 
@@ -42,7 +48,7 @@ If the permission is missing, the app shows this command with a copy button.
 
 - The grant **survives reboots and app updates**. You lose it only if you uninstall the app, or clear its data and reinstall.
 - **Xiaomi / MIUI / HyperOS:** also turn on *USB debugging (Security settings)* in Developer options. Without it, `pm grant` fails with a `SecurityException`.
-- **No PC?** On Android 11+ you can use *Wireless debugging* and run the command from a terminal app on the phone, or grant it with [Shizuku](https://shizuku.rikka.app/).
+- **No PC?** If [Shizuku](https://shizuku.rikka.app/) is running, tap *Grant with Shizuku* in the app: it runs the same `pm grant` command through Shizuku (after Shizuku's own prompt). On Android 11+ you can also use *Wireless debugging* and run the command from a terminal app on the phone.
 
 ## How it works
 
@@ -59,11 +65,44 @@ It writes the specifier before the mode, so the system never switches to `hostna
 
 1. In the app, tap the provider you want. That's the one the widget and tile turn on.
 2. Add the toggles:
-   - **Widget:** tap *Add widget* in the app, or long-press the home screen → Widgets → Private DNS Changer. It works at 1×1 (icon only) or 2×1 and wider (icon plus status). It can be resized.
+   - **Widget:** tap *Add widget* in the app, or long-press the home screen → Widgets → Private DNS Changer. It works at 1×1 (icon only), 2×1 and wider (icon plus status) and 2×2 and taller (plus your favourite providers to pick from). It can be resized.
    - **Quick Settings tile:** tap *Add quick tile* in the app, or pull down Quick Settings → edit (pencil) → drag *Private DNS* into the active tiles.
-3. Tap either one to switch between **Off** and **your provider**. Long-pressing the tile opens the app.
+3. Tap either one to switch between **Off** and **your provider** (or, with *Tap cycles through favourites* on, to step through your starred providers and then Off). Long-pressing the tile opens the app.
 
 If the permission hasn't been granted yet, the widget shows *Setup needed*, the tile shows as unavailable, and tapping either one opens the app.
+
+## Pause, rules and the connection check
+
+- **Pause** turns Private DNS off and schedules a WorkManager job that brings the provider back. An
+  ongoing notification counts down and has *Resume now*. Turning Private DNS on yourself ends the pause.
+- **Network rules** (off by default) act when the default network changes type: Wi-Fi, mobile data,
+  or a VPN on top of either (the VPN rule wins). A rule can turn Private DNS off or to Automatic; when
+  you leave that network, your provider comes back. Rules only act when you move to another network,
+  so a change you make yourself sticks until then. They match the network type only: matching a
+  Wi-Fi network by name would need background location access.
+- **The connection check** needs no internet permission: after a switch the app waits for Android to
+  re-validate the network through the new provider (`NET_CAPABILITY_VALIDATED` plus
+  `LinkProperties.privateDnsServerName`). If that doesn't happen within about 20 seconds while you
+  are connected, it restores the previous setting.
+
+## Automation
+
+Turn on *Allow automation apps* in the app, then send an explicit broadcast, e.g. Tasker → *Send Intent*:
+
+| Field | Value |
+| --- | --- |
+| Action | `org.neteinstein.privatednschanger.action.TURN_ON`, `TURN_OFF`, `SET_AUTOMATIC`, `TOGGLE`, `PAUSE` or `RESUME` |
+| Extras | `token:<token from the app>`, optionally `host:dns.example.com` (TURN_ON) or `minutes:30` (PAUSE) |
+| Package | `org.neteinstein.privatednschanger` |
+| Class | `org.neteinstein.privatednschanger.automation.AutomationReceiver` |
+| Target | Broadcast Receiver |
+
+```sh
+adb shell am broadcast -n org.neteinstein.privatednschanger/.automation.AutomationReceiver \
+  -a org.neteinstein.privatednschanger.action.PAUSE --es token <token> --ei minutes 10
+```
+
+Broadcasts without the right token, or while automation is off, are ignored. *New token* invalidates the old one.
 
 ## Build
 

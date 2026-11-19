@@ -1,0 +1,146 @@
+<resources>
+    <string name="tile_label">DNS privado</string>
+    <string name="setup_needed">Configuração necessária</string>
+    <string name="off_tap_for">Desligado · toque para %1$s</string>
+    <string name="widget_description">Ligue ou desligue o DNS privado com um toque</string>
+    <string name="widget_content_description">DNS privado: %1$s</string>
+    <string name="widget_no_favorites">Marque fornecedores com estrela na app para os escolher aqui.</string>
+
+    <string name="status_on">Ligado</string>
+    <string name="status_off">Desligado</string>
+    <string name="status_paused">Em pausa</string>
+    <string name="mode_off">Desligado</string>
+    <string name="mode_automatic">Automático</string>
+    <string name="mode_hostname">Nome do anfitrião</string>
+    <string name="turns_on">Liga: %1$s</string>
+
+    <string name="health_testing">A testar a ligação…</string>
+    <string name="health_working">A funcionar: o Android verificou a ligação através dele</string>
+    <string name="health_not_working">Sem resposta: está ligado, mas o Android não consegue passar</string>
+    <string name="health_offline">Sem ligação</string>
+
+    <string name="pause_for">Pausar</string>
+    <string name="paused_until">Desligado até às %1$s</string>
+    <string name="resume_now">Retomar agora</string>
+    <string name="pause_channel_name">Pausa</string>
+    <string name="pause_notification_title">DNS privado em pausa</string>
+    <string name="pause_notification_text">%1$s volta quando o temporizador terminar.</string>
+    <plurals name="duration_minutes">
+        <item quantity="one">%d min</item>
+        <item quantity="many">%d min</item>
+        <item quantity="other">%d min</item>
+    </plurals>
+    <plurals name="duration_hours">
+        <item quantity="one">%d h</item>
+        <item quantity="many">%d h</item>
+        <item quantity="other">%d h</item>
+    </plurals>
+    <plurals name="duration_seconds">
+        <item quantity="one">%d s</item>
+        <item quantity="many">%d s</item>
+        <item quantity="other">%d s</item>
+    </plurals>
+
+    <string name="section_provider">Fornecedor do widget e do mosaico</string>
+    <string name="section_provider_hint">Toque num fornecedor para o usar e para que seja o que o widget e o mosaico das definições rápidas ligam. Marque com estrela os que costuma alternar.</string>
+    <string name="category_standard">Normais</string>
+    <string name="category_blocking">Bloqueio de anúncios e malware</string>
+    <string name="category_family">Família (bloqueio de conteúdo adulto)</string>
+    <string name="category_custom">Os seus fornecedores</string>
+    <string name="star_provider">Adicionar %1$s aos favoritos</string>
+    <string name="unstar_provider">Remover %1$s dos favoritos</string>
+    <string name="rename_provider">Mudar o nome de %1$s</string>
+    <string name="remove_provider">Remover %1$s</string>
+    <string name="rename_title">Mudar o nome do fornecedor</string>
+    <string name="rename_label">Nome (vazio mostra o nome do anfitrião)</string>
+    <string name="save">Guardar</string>
+    <string name="cancel">Cancelar</string>
+    <string name="cycle_title">Toque percorre os favoritos</string>
+    <string name="cycle_hint">Cada toque no widget ou no mosaico passa ao fornecedor com estrela seguinte e depois a Desligado.</string>
+    <string name="cycle_hint_need_favorites">Marque pelo menos dois fornecedores com estrela para usar isto.</string>
+
+    <string name="section_custom">Fornecedor personalizado</string>
+    <string name="hostname_label">Nome do anfitrião, p. ex. dns.example.com</string>
+    <string name="hostname_invalid">Nome do anfitrião inválido</string>
+    <string name="add_and_use">Adicionar e usar</string>
+    <string name="custom_test_hint">Depois de mudar, a app acompanha o teste que o Android faz ao novo fornecedor. Se a ligação deixar de funcionar, volta ao anterior.</string>
+    <string name="nextdns_label">ID de configuração do NextDNS</string>
+    <string name="nextdns_hint">O ID na página de configuração do NextDNS, p. ex. abc123</string>
+    <string name="nextdns_invalid">Apenas letras e algarismos</string>
+    <string name="nextdns_add">Adicionar NextDNS</string>
+    <string name="nextdns_name">NextDNS (%1$s)</string>
+
+    <string name="section_system_mode">Avançado: modo do sistema</string>
+
+    <string name="section_rules">Regras por rede</string>
+    <string name="rules_title">Mudar o DNS privado consoante a rede</string>
+    <string name="rules_hint">Por exemplo, desligado no Wi-Fi onde o router ou um Pi-hole filtra, e o seu fornecedor nos dados móveis. As regras aplicam-se quando muda de rede, por isso uma alteração que faça mantém-se até lá.</string>
+    <string name="rule_wifi">No Wi-Fi</string>
+    <string name="rule_cellular">Nos dados móveis</string>
+    <string name="rule_vpn">Com uma VPN ligada</string>
+    <string name="rule_action_provider">Fornecedor</string>
+
+    <string name="section_fallback">Deteção de falhas de DNS</string>
+    <string name="fallback_switch">Voltar a Automático quando o DNS falha</string>
+    <string name="fallback_hint">Se continuar ligado mas o fornecedor de DNS privado deixar de responder, muda para Automático e mostra uma notificação com um botão para repor o fornecedor.</string>
+    <string name="fallback_wait">Esperar antes de mudar</string>
+    <string name="fallback_periodic">Verificar também periodicamente</string>
+    <string name="fallback_periodic_hint">Pede ao Android para voltar a testar a ligação regularmente, para apanhar também um fornecedor que deixe de funcionar com o telemóvel em repouso. Gasta um pouco de bateria.</string>
+    <string name="fallback_channel_name">Problemas de DNS</string>
+    <string name="fallback_title">DNS privado mudado para Automático</string>
+    <string name="fallback_text">Estava ligado, mas %1$s não respondia, por isso o DNS privado passou a Automático.</string>
+    <string name="fallback_unknown_host">o seu fornecedor de DNS</string>
+    <string name="fallback_action_restore">Repor fornecedor</string>
+    <string name="fallback_action_keep">Manter Automático</string>
+
+    <string name="section_automation">Automação</string>
+    <string name="automation_title">Permitir apps de automação</string>
+    <string name="automation_hint">Permite que o Tasker, o MacroDroid e apps semelhantes mudem o DNS privado com uma difusão que inclua o token abaixo.</string>
+    <string name="automation_token">Token</string>
+    <string name="copy">Copiar</string>
+    <string name="automation_new_token">Novo token</string>
+
+    <string name="add_widget">Adicionar widget</string>
+    <string name="add_tile">Adicionar mosaico</string>
+
+    <string name="permission_title">Permissão necessária</string>
+    <string name="permission_body">Mudar o DNS privado requer WRITE_SECURE_SETTINGS, que só pode ser concedida por ADB. Ative a depuração USB, ligue o telemóvel e execute uma vez:</string>
+    <string name="copy_command">Copiar comando</string>
+    <string name="permission_shizuku">Sem computador? Se usa o Shizuku, a app pode executar o comando através dele.</string>
+    <string name="grant_with_shizuku">Conceder com o Shizuku</string>
+    <string name="shizuku_not_running">O Shizuku não está em execução. Instale-o e inicie-o primeiro.</string>
+    <string name="shizuku_too_old">Esta versão do Shizuku é demasiado antiga. Atualize-a primeiro.</string>
+    <string name="permission_notes">• A permissão sobrevive a reinícios e atualizações da app; só se perde se desinstalar a app ou limpar os dados.\n• Xiaomi / MIUI / HyperOS: ative também \"Depuração USB (definições de segurança)\" nas opções de programador, ou a concessão falha com uma SecurityException.\n• No Android 11+ também pode usar a depuração sem fios e executar o comando numa app de terminal no telemóvel.</string>
+
+    <string name="privacy_policy">Política de privacidade</string>
+    <string name="source_code">Código-fonte</string>
+
+    <string name="msg_set_to">DNS privado definido para %1$s</string>
+    <string name="msg_turned_off">DNS privado desligado</string>
+    <string name="msg_set_automatic">DNS privado definido para Automático</string>
+    <plurals name="msg_paused">
+        <item quantity="one">DNS privado desligado durante %d minuto</item>
+        <item quantity="many">DNS privado desligado durante %d minutos</item>
+        <item quantity="other">DNS privado desligado durante %d minutos</item>
+    </plurals>
+    <string name="msg_resumed">O DNS privado voltou a estar ligado</string>
+    <string name="msg_verified">%1$s funciona</string>
+    <string name="msg_verify_offline">Não foi possível testar %1$s: está sem ligação</string>
+    <string name="msg_verify_failed">%1$s não respondeu, por isso o DNS privado voltou a %2$s</string>
+    <string name="msg_shizuku_granted">Permissão concedida através do Shizuku</string>
+    <string name="msg_shizuku_not_running">O Shizuku não está em execução</string>
+    <string name="msg_shizuku_denied">O acesso ao Shizuku foi recusado</string>
+    <string name="msg_shizuku_failed">O Shizuku não conseguiu conceder a permissão</string>
+    <string name="error_missing_permission">WRITE_SECURE_SETTINGS não foi concedida. Execute: %1$s</string>
+    <string name="error_change_failed">Não foi possível mudar o DNS privado</string>
+
+    <string name="shortcut_off_short">Desligar</string>
+    <string name="shortcut_off_long">Desligar o DNS privado</string>
+    <string name="shortcut_pause_short">Pausar</string>
+    <plurals name="shortcut_pause_long">
+        <item quantity="one">Pausar o DNS privado durante %d minuto</item>
+        <item quantity="many">Pausar o DNS privado durante %d minutos</item>
+        <item quantity="other">Pausar o DNS privado durante %d minutos</item>
+    </plurals>
+    <string name="shortcut_use_long">Usar %1$s</string>
+</resources>

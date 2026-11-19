@@ -10,8 +10,14 @@ collected" answer depends on the app having **no `INTERNET` permission**.
 Permissions in the merged release manifest at the time of writing (`processReleaseMainManifest`):
 
 - **From the app:** `WRITE_SECURE_SETTINGS`, `ACCESS_NETWORK_STATE`, `RECEIVE_BOOT_COMPLETED` and
-  `POST_NOTIFICATIONS` (the last three only for the optional, off-by-default "revert to Automatic
-  when DNS fails" feature; none gives network access).
+  `POST_NOTIFICATIONS` (for the optional "revert to Automatic when DNS fails" feature, the network
+  rules by type, the connection status and the pause countdown; none gives network access).
+- **No location permission.** Network rules match the network *type* only (Wi-Fi, mobile data,
+  VPN). Matching a Wi-Fi network by name was left out on purpose: Android only reveals the name to
+  apps with (background) location access, which would need Play's background-location declaration.
+- **Shizuku (`dev.rikka.shizuku:provider`):** adds an exported `ShizukuProvider` protected by
+  `INTERACT_ACROSS_USERS_FULL`, the library's standard setup. It only lets Shizuku hand the app its
+  binder; it adds no permission and no network access.
 - **From WorkManager, used by Glance for the widget and the optional feature:** `WAKE_LOCK`,
   `FOREGROUND_SERVICE`.
 - **AndroidX internal:** `…DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION`.

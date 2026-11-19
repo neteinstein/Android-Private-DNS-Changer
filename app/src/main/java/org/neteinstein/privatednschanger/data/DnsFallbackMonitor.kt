@@ -192,7 +192,25 @@ class DnsFallbackMonitor
                     .setStyle(Notification.BigTextStyle().bigText(text))
                     .setContentIntent(open)
                     .setAutoCancel(true)
-                    .build(),
+                    .apply {
+                        if (host != null) {
+                            addAction(
+                                Notification.Action
+                                    .Builder(
+                                        null,
+                                        context.getString(R.string.fallback_action_restore),
+                                        NotificationActionReceiver.pendingIntent(context, NotificationActionReceiver.ACTION_RESTORE, host),
+                                    ).build(),
+                            )
+                        }
+                    }.addAction(
+                        Notification.Action
+                            .Builder(
+                                null,
+                                context.getString(R.string.fallback_action_keep),
+                                NotificationActionReceiver.pendingIntent(context, NotificationActionReceiver.ACTION_KEEP),
+                            ).build(),
+                    ).build(),
             )
         }
 
@@ -215,7 +233,7 @@ class DnsFallbackMonitor
             private const val VERIFY_DELAY_SECONDS = 10L
             const val KEY_HOST = "host"
             private const val CHANNEL_ID = "dns_fallback"
-            private const val NOTIFICATION_ID = 1
+            const val NOTIFICATION_ID = 1
             private const val REQUEST_NETWORK = 1
 
             /** For the receiver and worker, which Android creates outside Hilt. */
