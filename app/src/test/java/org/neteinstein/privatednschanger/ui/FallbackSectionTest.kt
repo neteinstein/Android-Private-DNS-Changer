@@ -11,6 +11,7 @@ import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import org.junit.Assert.assertEquals
@@ -85,10 +86,14 @@ class FallbackSectionTest {
         val periods = mutableListOf<Int>()
         show(state(enabled = true), MainActions(onSetFallbackPeriod = { periods += it }))
 
-        composeRule.onNodeWithText("Wait before reverting").assertIsDisplayed()
-        composeRule.onNodeWithText("Also check periodically").assertIsDisplayed()
+        composeRule.onNodeWithText("Wait before reverting").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithText("Also check periodically").performScrollTo().assertIsDisplayed()
         // The pause row above offers "5 min" too; the period picker is the later one.
-        composeRule.onAllNodesWithText("5 min").onLast().performClick()
+        composeRule
+            .onAllNodesWithText("5 min")
+            .onLast()
+            .performScrollTo()
+            .performClick()
 
         assertEquals(listOf(300), periods)
     }

@@ -35,6 +35,7 @@ import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material.icons.filled.Widgets
+import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.Shield
 import androidx.compose.material.icons.outlined.StarBorder
 import androidx.compose.material3.AlertDialog
@@ -92,6 +93,7 @@ import org.neteinstein.privatednschanger.data.DnsPresetsRepository
 import org.neteinstein.privatednschanger.data.PresetCategory
 import org.neteinstein.privatednschanger.data.PrivateDnsManager
 import org.neteinstein.privatednschanger.data.PrivateDnsMode
+import org.neteinstein.privatednschanger.data.ProviderInfo
 import org.neteinstein.privatednschanger.pause.PauseController
 import org.neteinstein.privatednschanger.rules.RuleAction
 import org.neteinstein.privatednschanger.shizuku.ShizukuStatus
@@ -158,6 +160,7 @@ fun MainScreen(
                 onAddTile = { requestAddTile(context) },
                 onOpenPrivacyPolicy = { openUrl(context, PRIVACY_POLICY_URL) },
                 onOpenSource = { openUrl(context, SOURCE_URL) },
+                onOpenUrl = { openUrl(context, it) },
             ),
         snackbarHostState = snackbar,
         modifier = modifier,
@@ -190,6 +193,7 @@ data class MainActions(
     val onAddTile: () -> Unit = {},
     val onOpenPrivacyPolicy: () -> Unit = {},
     val onOpenSource: () -> Unit = {},
+    val onOpenUrl: (String) -> Unit = {},
 )
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -208,6 +212,13 @@ fun MainContent(
     ) { padding ->
         val enabled = state.hasPermission
         var renaming by rememberSaveable { mutableStateOf<String?>(null) }
+        var infoHost by rememberSaveable { mutableStateOf<String?>(null) }
+
+        val infoPreset = state.presets.firstOrNull { it.host == infoHost }
+        val info = infoPreset?.let { ProviderInfo.forHost(it.host) }
+        if (infoPreset != null && info != null) {
+            ProviderInfoSheet(infoPreset, info, onOpenUrl = actions.onOpenUrl, onDismiss = { infoHost = null })
+        }
 
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
@@ -252,6 +263,7 @@ fun MainContent(
                         enabled = enabled,
                         onClick = { actions.onUseHostname(preset.host) },
                         onFavorite = { actions.onSetFavorite(preset.host, it) },
+                        onInfo = { infoHost = preset.host }.takeIf { ProviderInfo.forHost(preset.host) != null },
                         onRename = { renaming = preset.host },
                         onDelete = { actions.onRemoveCustom(preset.host) },
                     )
@@ -723,6 +735,7 @@ private fun PresetRow(
     enabled: Boolean,
     onClick: () -> Unit,
     onFavorite: (Boolean) -> Unit,
+    onInfo: (() -> Unit)?,
     onRename: () -> Unit,
     onDelete: () -> Unit,
 ) {
@@ -740,6 +753,15 @@ private fun PresetRow(
             },
             trailingContent = {
                 Row {
+                    if (onInfo != null) {
+                        IconButton(onClick = onInfo) {
+                            Icon(
+                                Icons.Outlined.Info,
+                                contentDescription = stringResource(R.string.provider_info, preset.name),
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                    }
                     IconButton(onClick = { onFavorite(!favorite) }) {
                         Icon(
                             if (favorite) Icons.Filled.Star else Icons.Outlined.StarBorder,

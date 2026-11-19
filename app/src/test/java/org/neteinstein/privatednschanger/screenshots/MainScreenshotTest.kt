@@ -1,5 +1,7 @@
 package org.neteinstein.privatednschanger.screenshots
 
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasText
@@ -14,11 +16,14 @@ import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.neteinstein.privatednschanger.data.DnsPresetsRepository
 import org.neteinstein.privatednschanger.data.PrivateDnsMode
 import org.neteinstein.privatednschanger.data.PrivateDnsState
+import org.neteinstein.privatednschanger.data.ProviderInfo
 import org.neteinstein.privatednschanger.ui.MainActions
 import org.neteinstein.privatednschanger.ui.MainContent
 import org.neteinstein.privatednschanger.ui.MainUiState
+import org.neteinstein.privatednschanger.ui.ProviderInfoContent
 import org.neteinstein.privatednschanger.ui.theme.PrivateDnsTheme
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
@@ -43,6 +48,20 @@ class MainScreenshotTest {
                 MainContent(state = state, actions = actions, canAddTile = true)
             }
         }
+    }
+
+    @Test
+    fun `provider info sheet`() {
+        val preset = DnsPresetsRepository.BUILT_IN.first { it.host == "child.joindns4.eu" }
+        composeRule.setContent {
+            PrivateDnsTheme(darkTheme = false, dynamicColor = false) {
+                Surface(color = MaterialTheme.colorScheme.surfaceContainerLow) {
+                    ProviderInfoContent(preset, requireNotNull(ProviderInfo.forHost(preset.host)), onOpenUrl = {})
+                }
+            }
+        }
+        composeRule.onNodeWithText("What it blocks").assertIsDisplayed()
+        composeRule.onRoot().captureRoboImage("src/test/screenshots/provider_info_sheet.png")
     }
 
     @Test

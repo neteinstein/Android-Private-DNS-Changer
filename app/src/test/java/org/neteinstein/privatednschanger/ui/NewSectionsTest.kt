@@ -9,6 +9,7 @@ import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -145,8 +146,8 @@ class NewSectionsTest {
         scrollTo("While a VPN is on")
         composeRule.onNodeWithText("On mobile data").assertIsDisplayed()
         // "Provider" only appears in the rule rows: Wi-Fi, mobile data, VPN.
-        composeRule.onAllNodesWithText("Provider")[0].performClick()
-        composeRule.onAllNodesWithText("Provider")[2].performClick()
+        composeRule.onAllNodesWithText("Provider")[0].performScrollTo().performClick()
+        composeRule.onAllNodesWithText("Provider")[2].performScrollTo().performClick()
 
         assertEquals(listOf("rule:WIFI:NONE", "rule:VPN:NONE"), calls)
     }
