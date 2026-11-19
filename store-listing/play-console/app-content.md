@@ -15,9 +15,12 @@ Permissions in the merged release manifest at the time of writing (`processRelea
 - **No location permission.** Network rules match the network *type* only (Wi-Fi, mobile data,
   VPN). Matching a Wi-Fi network by name was left out on purpose: Android only reveals the name to
   apps with (background) location access, which would need Play's background-location declaration.
-- **Shizuku (`dev.rikka.shizuku:provider`):** adds an exported `ShizukuProvider` protected by
-  `INTERACT_ACROSS_USERS_FULL`, the library's standard setup. It only lets Shizuku hand the app its
-  binder; it adds no permission and no network access.
+- **From the Shizuku library (`dev.rikka.shizuku:api`):** `moe.shizuku.manager.permission.API_V23`.
+  A permission defined by the Shizuku app, not Android; it is granted at install without a prompt
+  and only lets the app talk to Shizuku, which asks the user again before allowing anything. It gives
+  no network, location or personal-data access, so the data safety answers below are unaffected.
+  The library also adds an exported `ShizukuProvider` protected by `INTERACT_ACROSS_USERS_FULL`
+  (its standard setup), which only lets Shizuku hand the app its binder.
 - **From WorkManager, used by Glance for the widget and the optional feature:** `WAKE_LOCK`,
   `FOREGROUND_SERVICE`.
 - **AndroidX internal:** `…DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION`.

@@ -47,7 +47,9 @@ own privacy policy applies to it.
 - `RECEIVE_BOOT_COMPLETED`: restarts the optional features after a reboot.
 - Shizuku (optional): if you use the "Grant with Shizuku" button, the app asks Shizuku, an app you
   installed yourself, to run the same `pm grant` command. Shizuku shows its own permission prompt
-  first. Nothing else is done through it.
+  first. Nothing else is done through it. The Shizuku library adds the permission
+  `moe.shizuku.manager.permission.API_V23`, which only lets the app talk to Shizuku; it gives no
+  network access.
 - Automation (optional, off by default): other apps on your phone can change Private DNS only if you
   turn this on and they send the token shown in the app. Nothing is sent off the device.
 - `WAKE_LOCK`, `FOREGROUND_SERVICE`: added by Android's WorkManager library, which the home screen
