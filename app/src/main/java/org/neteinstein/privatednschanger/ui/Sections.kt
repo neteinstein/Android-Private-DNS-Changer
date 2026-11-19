@@ -38,6 +38,7 @@ import org.neteinstein.privatednschanger.rules.RuleAction
 
 internal const val TAG_FALLBACK_SWITCH = "fallback-switch"
 internal const val TAG_PERIODIC_SWITCH = "fallback-periodic-switch"
+internal const val TAG_PERIODIC_PICKER = "fallback-periodic-picker"
 
 @Composable
 internal fun NetworkRulesSection(
@@ -135,7 +136,7 @@ internal fun FallbackSection(
             )
             if (periodic) {
                 val minutes = (DnsFallbackSettings.PERIODIC_OPTIONS + periodicMinutes).distinct().sorted()
-                SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+                SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().testTag(TAG_PERIODIC_PICKER)) {
                     minutes.forEachIndexed { index, m ->
                         SegmentedButton(
                             selected = periodicMinutes == m,

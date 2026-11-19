@@ -1,7 +1,9 @@
 package org.neteinstein.privatednschanger.ui
 
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasScrollToNodeAction
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
@@ -40,6 +42,11 @@ class FallbackSectionTest {
         }
         // The section sits near the end of the lazy list; bring it into composition.
         composeRule.onNode(hasScrollToNodeAction()).performScrollToNode(hasText("Revert to Automatic when DNS fails"))
+    }
+
+    // The interval picker sits below the section header; on a short screen it can start off-screen.
+    private fun scrollToPicker() {
+        composeRule.onNode(hasScrollToNodeAction()).performScrollToNode(hasTestTag(TAG_PERIODIC_PICKER))
     }
 
     private fun state(
@@ -95,7 +102,8 @@ class FallbackSectionTest {
             MainActions(onSetFallbackPeriodic = { switched += it }, onSetFallbackPeriodicMinutes = { intervals += it }),
         )
 
-        composeRule.onAllNodesWithText("1 h").onLast().performClick()
+        scrollToPicker()
+        composeRule.onNode(hasText("1 h") and hasAnyAncestor(hasTestTag(TAG_PERIODIC_PICKER))).performClick()
         composeRule.onNodeWithTag(TAG_PERIODIC_SWITCH).performClick()
 
         assertEquals(listOf(60), intervals)
@@ -105,6 +113,7 @@ class FallbackSectionTest {
     @Test
     fun `an unusual stored interval is still shown as a choice`() {
         show(state(enabled = true, periodic = true, periodicMinutes = 45))
+        scrollToPicker()
 
         composeRule.onNodeWithText("45 min").assertIsDisplayed()
     }
