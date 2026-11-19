@@ -20,7 +20,7 @@ kover = "0.9.11"
 ktlintGradle = "14.2.0"
 ktlint = "1.8.0"
 composeRules = "0.6.8"
-playPublisher = "4.1.1"
+playPublisher = "4.1.2"
 shizuku = "13.1.5"
 
 android-compileSdk = "37"
