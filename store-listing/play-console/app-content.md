@@ -44,7 +44,7 @@ There is no `INTERNET`, no `AD_ID` and no `FOREGROUND_SERVICE_*` type permission
 | Category | **Tools** |
 | Tags | Up to 5 from Play's list. The closest are: privacy, network tools, utilities, widgets |
 | Contact email | **To fill in**: a public address you're happy to show on the listing (required) |
-| Website | `https://github.com/neteinstein/Private-DNS-Changer` (`contact-website.txt`) |
+| Website | `https://github.com/neteinstein/Android-Private-DNS-Changer` (`contact-website.txt`) |
 | Phone | Leave empty |
 | External marketing | Leave on (default) |
 
@@ -52,7 +52,7 @@ There is no `INTERNET`, no `AD_ID` and no `FOREGROUND_SERVICE_*` type permission
 
 ### Privacy policy
 
-URL: **https://neteinstein.github.io/Private-DNS-Changer/privacy-policy/**
+URL: **https://neteinstein.github.io/Android-Private-DNS-Changer/privacy-policy/**
 
 `.github/workflows/privacy-policy.yml` publishes `privacy-policy/index.html` there on GitHub Pages
 whenever it changes on `main`. That needs one setting first: *Settings → Pages → Build and

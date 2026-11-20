@@ -62,7 +62,7 @@ On every push to `main`:
 ### Privacy policy
 
 Publishes `store-listing/privacy-policy/` on GitHub Pages: the site root links to the policy, and the
-policy itself is at https://neteinstein.github.io/Private-DNS-Changer/privacy-policy/. That URL goes
+policy itself is at https://neteinstein.github.io/Android-Private-DNS-Changer/privacy-policy/. That URL goes
 into the Play Console and the app's footer. One-time setup: *Settings → Pages → Build and
 deployment → Source* = **GitHub Actions**. Until that is set, the deploy job fails.
 

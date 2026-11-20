@@ -1,7 +1,7 @@
 name: Privacy policy
 
 # Publishes store-listing/privacy-policy/ on GitHub Pages, so the Play Console has a public URL:
-#   https://neteinstein.github.io/Private-DNS-Changer/privacy-policy/
+#   https://neteinstein.github.io/Android-Private-DNS-Changer/privacy-policy/
 # One-time setup: Settings -> Pages -> Build and deployment -> Source = "GitHub Actions".
 # Until that is set, the deploy job fails; set it and re-run (or run this workflow by hand).
 

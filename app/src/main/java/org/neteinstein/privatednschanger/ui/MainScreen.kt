@@ -366,8 +366,8 @@ fun MainContent(
 }
 
 /** Published by .github/workflows/privacy-policy.yml from store-listing/privacy-policy/. */
-const val PRIVACY_POLICY_URL = "https://neteinstein.github.io/Private-DNS-Changer/privacy-policy/"
-const val SOURCE_URL = "https://github.com/neteinstein/Private-DNS-Changer"
+const val PRIVACY_POLICY_URL = "https://neteinstein.github.io/Android-Private-DNS-Changer/privacy-policy/"
+const val SOURCE_URL = "https://github.com/neteinstein/Android-Private-DNS-Changer"
 
 /** Opens [url] in the browser; the app itself has no network access. */
 private fun openUrl(

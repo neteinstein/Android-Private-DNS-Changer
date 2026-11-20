@@ -1,6 +1,6 @@
 # Privacy policy: Private DNS Changer
 
-_Last updated: 19 November 2026_
+_Last updated: 20 November 2026_
 
 Private DNS Changer ("the app") is an open-source Android app that turns the system's Private DNS
 setting on and off. This policy explains what the app does with data. In short: **it collects
@@ -67,6 +67,6 @@ The app is not directed at children and collects no data from anyone.
 
 ## Changes and contact
 
-This policy is published at https://neteinstein.github.io/Private-DNS-Changer/privacy-policy/ and linked from the app.
+This policy is published at https://neteinstein.github.io/Android-Private-DNS-Changer/privacy-policy/ and linked from the app.
 If it changes, the new version will be published at the same address with a new date.
-Questions: open an issue at https://github.com/neteinstein/Private-DNS-Changer/issues.
+Questions: open an issue at https://github.com/neteinstein/Android-Private-DNS-Changer/issues.
