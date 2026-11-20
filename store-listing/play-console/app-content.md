@@ -31,7 +31,7 @@ There is no `INTERNET`, no `AD_ID` and no `FOREGROUND_SERVICE_*` type permission
 
 | Field | Answer |
 | --- | --- |
-| App name | `Private DNS Changer` (the listing title adds "& Widget", see `listings/en-US/title.txt`) |
+| App name | `Android DNS Changer` (the listing title adds "& Widget", see `listings/en-US/title.txt`) |
 | Default language | English (United States) – en-US |
 | App or game | App |
 | Free or paid | Free |
@@ -44,7 +44,7 @@ There is no `INTERNET`, no `AD_ID` and no `FOREGROUND_SERVICE_*` type permission
 | Category | **Tools** |
 | Tags | Up to 5 from Play's list. The closest are: privacy, network tools, utilities, widgets |
 | Contact email | **To fill in**: a public address you're happy to show on the listing (required) |
-| Website | `https://github.com/neteinstein/Private-DNS-Changer` (`contact-website.txt`) |
+| Website | `https://github.com/neteinstein/Android-DNS-Changer` (`contact-website.txt`) |
 | Phone | Leave empty |
 | External marketing | Leave on (default) |
 
@@ -52,7 +52,7 @@ There is no `INTERNET`, no `AD_ID` and no `FOREGROUND_SERVICE_*` type permission
 
 ### Privacy policy
 
-URL: **https://neteinstein.github.io/Private-DNS-Changer/privacy-policy/**
+URL: **https://neteinstein.github.io/Android-DNS-Changer/privacy-policy/**
 
 `.github/workflows/privacy-policy.yml` publishes `privacy-policy/index.html` there on GitHub Pages
 whenever it changes on `main`. That needs one setting first: *Settings → Pages → Build and
@@ -69,7 +69,7 @@ functionality is restricted"** and add one set of instructions:
 - **Username / password:** leave empty (no account)
 - **Any other information:**
 
-  > Private DNS Changer switches Android's Private DNS setting (Settings → Network → Private DNS).
+  > Android DNS Changer switches Android's Private DNS setting (Settings → Network → Private DNS).
   > Android only allows this to apps holding WRITE_SECURE_SETTINGS, which cannot be granted on the
   > device itself. After installing, connect the device with USB debugging enabled and run once:
   >

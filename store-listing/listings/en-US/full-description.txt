@@ -26,6 +26,6 @@ PRIVATE BY DESIGN
 GOOD TO KNOW
 • Works on Android 10 and later.
 • Light and dark theme, Material You colours. English and Portuguese.
-• Open source: github.com/neteinstein/Private-DNS-Changer
+• Open source: github.com/neteinstein/Android-DNS-Changer
 
-Private DNS Changer is an independent app. It is not affiliated with or endorsed by Google, Cloudflare, Quad9, AdGuard, Mullvad, Control D, CleanBrowsing, NextDNS, Shizuku or any other DNS provider or app; their names are used only to identify their public DNS services.
+Android DNS Changer is an independent app. It is not affiliated with or endorsed by Google, Cloudflare, Quad9, AdGuard, Mullvad, Control D, CleanBrowsing, NextDNS, Shizuku or any other DNS provider or app; their names are used only to identify their public DNS services.

@@ -1,13 +1,13 @@
 # Play Store listing
 
-Everything the Play Console asks for to publish Private DNS Changer, in **en-US** (the app's only
+Everything the Play Console asks for to publish Android DNS Changer, in **en-US** (the app's only
 language). The folder follows the layout of Gradle Play Publisher's `src/main/play` directory, so
 it can be wired into the build later (see the end of this file). For now you upload it by hand.
 
 ```
 store-listing/
 ├── default-language.txt          en-US
-├── contact-website.txt           https://github.com/neteinstein/Private-DNS-Changer
+├── contact-website.txt           https://github.com/neteinstein/Android-DNS-Changer
 ├── listings/en-US/
 │   ├── title.txt                 App name on the listing (≤ 30)
 │   ├── short-description.txt     (≤ 80)
@@ -35,7 +35,7 @@ is in this folder.
 1. **Repository setup (you, once):**
    - Turn on GitHub Pages: *Settings → Pages → Source = GitHub Actions*. Then run the *Privacy
      policy* workflow (Actions tab → Run workflow), or merge any change to
-     `store-listing/privacy-policy/`. The policy is then at https://neteinstein.github.io/Private-DNS-Changer/privacy-policy/
+     `store-listing/privacy-policy/`. The policy is then at https://neteinstein.github.io/Android-DNS-Changer/privacy-policy/
    - Add the four signing secrets for the Release workflow (`CI_CD.md` → Secrets and variables).
 2. **Create app:** the name, default language, app or game and free or paid answers are in
    `play-console/app-content.md` → Create app.

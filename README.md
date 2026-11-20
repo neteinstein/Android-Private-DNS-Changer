@@ -1,4 +1,4 @@
-# Private DNS Changer
+# Android DNS Changer
 
 One-tap on/off for Android's **Private DNS**, set to a provider you choose in advance.
 
@@ -16,7 +16,7 @@ Built with Kotlin, Jetpack Compose (Material 3), Hilt, DataStore and the Gradle 
 
 ## Demo
 
-[![Private DNS Changer demo: grant the permission once over ADB, then toggle Private DNS in one tap](docs/demo/brag.gif)](docs/demo/brag.mp4)
+[![Android DNS Changer demo: grant the permission once over ADB, then toggle Private DNS in one tap](docs/demo/brag.gif)](docs/demo/brag.mp4)
 
 *22-second launch video (animated preview; click for the full-quality MP4 with sound): the one-time `adb shell pm grant` command, the in-app switch and provider list, then the widget and Quick Settings tile. Made with [/brag](https://github.com/latent-spaces/brag); the source scene and render scripts are in [`docs/demo/source`](docs/demo/source).*
 
@@ -65,7 +65,7 @@ It writes the specifier before the mode, so the system never switches to `hostna
 
 1. In the app, tap the provider you want. That's the one the widget and tile turn on.
 2. Add the toggles:
-   - **Widget:** tap *Add widget* in the app, or long-press the home screen → Widgets → Private DNS Changer. It works at 1×1 (icon only), 2×1 and wider (icon plus status) and 2×2 and taller (plus your favourite providers to pick from). It can be resized.
+   - **Widget:** tap *Add widget* in the app, or long-press the home screen → Widgets → Android DNS Changer. It works at 1×1 (icon only), 2×1 and wider (icon plus status) and 2×2 and taller (plus your favourite providers to pick from). It can be resized.
    - **Quick Settings tile:** tap *Add quick tile* in the app, or pull down Quick Settings → edit (pencil) → drag *Private DNS* into the active tiles.
 3. Tap either one to switch between **Off** and **your provider** (or, with *Tap cycles through favourites* on, to step through your starred providers and then Off). Long-pressing the tile opens the app.
 

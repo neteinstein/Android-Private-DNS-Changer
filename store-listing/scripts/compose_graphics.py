@@ -173,7 +173,7 @@ def feature_graphic():
     icon = Image.open(SOURCE / "icon.png").convert("RGB").resize((150, 150), Image.LANCZOS)
     paste_rounded(canvas, icon, (64, 92), 34)
     draw = ImageDraw.Draw(canvas)
-    draw.text((64, 280), "Private DNS Changer", font=font("bold", 54), fill=INK)
+    draw.text((64, 280), "Android DNS Changer", font=font("bold", 54), fill=INK)
     draw.text((64, 352), "Private DNS on and off,", font=font("regular", 34), fill=ACCENT)
     draw.text((64, 396), "from a widget or Quick Settings.", font=font("regular", 34), fill=ACCENT)
     on = widget("widget_on_wide", 128)
