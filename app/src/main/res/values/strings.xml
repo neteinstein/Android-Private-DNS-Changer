@@ -45,6 +45,10 @@
     <!-- Providers -->
     <string name="section_provider">Provider for the widget and tile</string>
     <string name="section_provider_hint">Tap a provider to use it and make it the one the widget and quick settings tile turn on. Star the ones you switch between.</string>
+    <string name="topic_ads">No ads</string>
+    <string name="topic_malware">No malware</string>
+    <string name="topic_adult">No adult content</string>
+    <string name="topic_custom_hidden">Your own providers are hidden while a filter is on, as the app can\'t tell what they block.</string>
     <string name="category_standard">Standard</string>
     <string name="category_blocking">Ad and malware blocking</string>
     <string name="category_family">Family (adult content blocking)</string>

@@ -2,6 +2,9 @@ package org.neteinstein.privatednschanger.data
 
 import androidx.annotation.StringRes
 import org.neteinstein.privatednschanger.R
+import org.neteinstein.privatednschanger.data.BlockTopic.ADS
+import org.neteinstein.privatednschanger.data.BlockTopic.ADULT
+import org.neteinstein.privatednschanger.data.BlockTopic.MALWARE
 
 /**
  * Who runs a DNS service and how it treats your data. Facts come from each provider's own
@@ -90,41 +93,70 @@ enum class DnsProvider(
     ),
 }
 
-/** What one built-in hostname does, on top of who runs it. */
+/** Kinds of content a provider can block, used to filter the provider list. */
+enum class BlockTopic {
+    ADS,
+    MALWARE,
+    ADULT,
+}
+
+/**
+ * What one built-in hostname does, on top of who runs it. [blocks] must agree with the
+ * [filtering] text shown in the provider's info sheet.
+ */
 data class PresetInfo(
     val provider: DnsProvider,
     @param:StringRes val filtering: Int,
+    val blocks: Set<BlockTopic> = emptySet(),
 )
 
 object ProviderInfo {
     private val BY_HOST: Map<String, PresetInfo> =
         mapOf(
-            "one.one.one.one" to PresetInfo(DnsProvider.CLOUDFLARE, R.string.filter_none),
-            "security.cloudflare-dns.com" to PresetInfo(DnsProvider.CLOUDFLARE, R.string.filter_cloudflare_security),
-            "family.cloudflare-dns.com" to PresetInfo(DnsProvider.CLOUDFLARE, R.string.filter_cloudflare_family),
-            "dns.google" to PresetInfo(DnsProvider.GOOGLE, R.string.filter_none),
-            "dns.quad9.net" to PresetInfo(DnsProvider.QUAD9, R.string.filter_quad9),
-            "dns11.quad9.net" to PresetInfo(DnsProvider.QUAD9, R.string.filter_quad9_ecs),
-            "dns.mullvad.net" to PresetInfo(DnsProvider.MULLVAD, R.string.filter_none),
-            "adblock.dns.mullvad.net" to PresetInfo(DnsProvider.MULLVAD, R.string.filter_ads_trackers),
-            "family.dns.mullvad.net" to PresetInfo(DnsProvider.MULLVAD, R.string.filter_mullvad_family),
-            "p0.freedns.controld.com" to PresetInfo(DnsProvider.CONTROL_D, R.string.filter_none),
-            "p2.freedns.controld.com" to PresetInfo(DnsProvider.CONTROL_D, R.string.filter_controld_ads),
-            "family.freedns.controld.com" to PresetInfo(DnsProvider.CONTROL_D, R.string.filter_controld_family),
-            "unfiltered.adguard-dns.com" to PresetInfo(DnsProvider.ADGUARD, R.string.filter_none),
-            "dns.adguard-dns.com" to PresetInfo(DnsProvider.ADGUARD, R.string.filter_ads_trackers),
-            "family.adguard-dns.com" to PresetInfo(DnsProvider.ADGUARD, R.string.filter_adguard_family),
-            "security-filter-dns.cleanbrowsing.org" to PresetInfo(DnsProvider.CLEANBROWSING, R.string.filter_cleanbrowsing_security),
-            "adult-filter-dns.cleanbrowsing.org" to PresetInfo(DnsProvider.CLEANBROWSING, R.string.filter_cleanbrowsing_adult),
-            "family-filter-dns.cleanbrowsing.org" to PresetInfo(DnsProvider.CLEANBROWSING, R.string.filter_cleanbrowsing_family),
-            "unfiltered.joindns4.eu" to PresetInfo(DnsProvider.DNS4EU, R.string.filter_none),
-            "protective.joindns4.eu" to PresetInfo(DnsProvider.DNS4EU, R.string.filter_dns4eu_protective),
-            "noads.joindns4.eu" to PresetInfo(DnsProvider.DNS4EU, R.string.filter_dns4eu_noads),
-            "child.joindns4.eu" to PresetInfo(DnsProvider.DNS4EU, R.string.filter_dns4eu_child),
-            "child-noads.joindns4.eu" to PresetInfo(DnsProvider.DNS4EU, R.string.filter_dns4eu_child_noads),
-            "dot.sb" to PresetInfo(DnsProvider.DNS_SB, R.string.filter_none),
+            "one.one.one.one" to info(DnsProvider.CLOUDFLARE, R.string.filter_none),
+            "security.cloudflare-dns.com" to info(DnsProvider.CLOUDFLARE, R.string.filter_cloudflare_security, MALWARE),
+            "family.cloudflare-dns.com" to info(DnsProvider.CLOUDFLARE, R.string.filter_cloudflare_family, MALWARE, ADULT),
+            "dns.google" to info(DnsProvider.GOOGLE, R.string.filter_none),
+            "dns.quad9.net" to info(DnsProvider.QUAD9, R.string.filter_quad9, MALWARE),
+            "dns11.quad9.net" to info(DnsProvider.QUAD9, R.string.filter_quad9_ecs, MALWARE),
+            "dns.mullvad.net" to info(DnsProvider.MULLVAD, R.string.filter_none),
+            "adblock.dns.mullvad.net" to info(DnsProvider.MULLVAD, R.string.filter_ads_trackers, ADS),
+            "family.dns.mullvad.net" to info(DnsProvider.MULLVAD, R.string.filter_mullvad_family, ADS, MALWARE, ADULT),
+            "p0.freedns.controld.com" to info(DnsProvider.CONTROL_D, R.string.filter_none),
+            "p2.freedns.controld.com" to info(DnsProvider.CONTROL_D, R.string.filter_controld_ads, ADS, MALWARE),
+            "family.freedns.controld.com" to info(DnsProvider.CONTROL_D, R.string.filter_controld_family, ADS, MALWARE, ADULT),
+            "unfiltered.adguard-dns.com" to info(DnsProvider.ADGUARD, R.string.filter_none),
+            "dns.adguard-dns.com" to info(DnsProvider.ADGUARD, R.string.filter_ads_trackers, ADS),
+            "family.adguard-dns.com" to info(DnsProvider.ADGUARD, R.string.filter_adguard_family, ADS, ADULT),
+            "security-filter-dns.cleanbrowsing.org" to
+                info(DnsProvider.CLEANBROWSING, R.string.filter_cleanbrowsing_security, MALWARE),
+            "adult-filter-dns.cleanbrowsing.org" to
+                info(DnsProvider.CLEANBROWSING, R.string.filter_cleanbrowsing_adult, MALWARE, ADULT),
+            "family-filter-dns.cleanbrowsing.org" to
+                info(DnsProvider.CLEANBROWSING, R.string.filter_cleanbrowsing_family, MALWARE, ADULT),
+            "unfiltered.joindns4.eu" to info(DnsProvider.DNS4EU, R.string.filter_none),
+            "protective.joindns4.eu" to info(DnsProvider.DNS4EU, R.string.filter_dns4eu_protective, MALWARE),
+            "noads.joindns4.eu" to info(DnsProvider.DNS4EU, R.string.filter_dns4eu_noads, ADS, MALWARE),
+            "child.joindns4.eu" to info(DnsProvider.DNS4EU, R.string.filter_dns4eu_child, MALWARE, ADULT),
+            "child-noads.joindns4.eu" to info(DnsProvider.DNS4EU, R.string.filter_dns4eu_child_noads, ADS, MALWARE, ADULT),
+            "dot.sb" to info(DnsProvider.DNS_SB, R.string.filter_none),
         )
 
     /** Details for a built-in hostname, or null for one the user added. */
     fun forHost(host: String): PresetInfo? = BY_HOST[host]
+
+    /**
+     * Whether [host] is known to block every one of [topics]. With no topics every provider
+     * matches; otherwise a provider the user added never does, as the app can't tell what it blocks.
+     */
+    fun blocksAll(
+        host: String,
+        topics: Set<BlockTopic>,
+    ): Boolean = topics.isEmpty() || BY_HOST[host]?.blocks?.containsAll(topics) == true
+
+    private fun info(
+        provider: DnsProvider,
+        @StringRes filtering: Int,
+        vararg blocks: BlockTopic,
+    ) = PresetInfo(provider, filtering, blocks.toSet())
 }
