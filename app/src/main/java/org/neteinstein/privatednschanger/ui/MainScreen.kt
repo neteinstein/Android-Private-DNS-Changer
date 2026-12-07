@@ -13,6 +13,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -26,6 +27,7 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
@@ -43,6 +45,8 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItem
@@ -67,6 +71,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -87,6 +92,7 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.launch
 import org.neteinstein.privatednschanger.R
+import org.neteinstein.privatednschanger.data.BlockTopic
 import org.neteinstein.privatednschanger.data.DnsHealthStatus
 import org.neteinstein.privatednschanger.data.DnsPreset
 import org.neteinstein.privatednschanger.data.DnsPresetsRepository
@@ -213,6 +219,7 @@ fun MainContent(
         val enabled = state.hasPermission
         var renaming by rememberSaveable { mutableStateOf<String?>(null) }
         var infoHost by rememberSaveable { mutableStateOf<String?>(null) }
+        var topics by rememberSaveable(stateSaver = TopicsSaver) { mutableStateOf(emptySet<BlockTopic>()) }
 
         val infoPreset = state.presets.firstOrNull { it.host == infoHost }
         val info = infoPreset?.let { ProviderInfo.forHost(it.host) }
@@ -251,8 +258,15 @@ fun MainContent(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
+            item(key = "topics") {
+                TopicFilters(
+                    topics = topics,
+                    customHidden = topics.isNotEmpty() && state.presets.any { !it.builtIn },
+                    onChange = { topics = it },
+                )
+            }
             PresetCategory.entries.forEach { category ->
-                val presets = state.presets.filter { it.category == category }
+                val presets = state.presets.filter { it.category == category && ProviderInfo.blocksAll(it.host, topics) }
                 if (presets.isEmpty()) return@forEach
                 item(key = "category:$category") { CategoryTitle(category) }
                 items(presets, key = { it.host }) { preset ->
@@ -413,6 +427,56 @@ private fun CategoryTitle(category: PresetCategory) {
         modifier = Modifier.padding(top = 4.dp),
     )
 }
+
+private val TopicsSaver =
+    listSaver<Set<BlockTopic>, String>(
+        save = { topics -> topics.map { it.name } },
+        restore = { names -> names.map(BlockTopic::valueOf).toSet() },
+    )
+
+/** Chips that narrow the provider list to the ones that block every selected topic. */
+@Composable
+private fun TopicFilters(
+    topics: Set<BlockTopic>,
+    customHidden: Boolean,
+    onChange: (Set<BlockTopic>) -> Unit,
+) {
+    Column {
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            BlockTopic.entries.forEach { topic ->
+                val selected = topic in topics
+                FilterChip(
+                    selected = selected,
+                    onClick = { onChange(if (selected) topics - topic else topics + topic) },
+                    label = { Text(topicLabel(topic)) },
+                    leadingIcon =
+                        if (selected) {
+                            { Icon(Icons.Filled.Check, contentDescription = null, modifier = Modifier.size(FilterChipDefaults.IconSize)) }
+                        } else {
+                            null
+                        },
+                )
+            }
+        }
+        if (customHidden) {
+            Text(
+                stringResource(R.string.topic_custom_hidden),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
+}
+
+@Composable
+private fun topicLabel(topic: BlockTopic): String =
+    stringResource(
+        when (topic) {
+            BlockTopic.ADS -> R.string.topic_ads
+            BlockTopic.MALWARE -> R.string.topic_malware
+            BlockTopic.ADULT -> R.string.topic_adult
+        },
+    )
 
 @Composable
 private fun ToggleCard(

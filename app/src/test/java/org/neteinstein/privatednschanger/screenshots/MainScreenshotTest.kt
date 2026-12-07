@@ -79,6 +79,21 @@ class MainScreenshotTest {
     }
 
     @Test
+    fun filtered() {
+        show(
+            MainUiState(
+                hasPermission = true,
+                grantCommand = command,
+                dns = PrivateDnsState(PrivateDnsMode.HOSTNAME, "family.adguard-dns.com"),
+                toggleHost = "family.adguard-dns.com",
+            ),
+        )
+        composeRule.onNodeWithText("No ads").performClick()
+        composeRule.onNodeWithText("No adult content").performClick()
+        composeRule.onRoot().captureRoboImage("src/test/screenshots/main_filtered.png")
+    }
+
+    @Test
     fun offDark() {
         show(
             MainUiState(

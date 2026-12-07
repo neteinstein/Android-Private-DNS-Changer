@@ -43,6 +43,10 @@
 
     <string name="section_provider">Fornecedor do widget e do mosaico</string>
     <string name="section_provider_hint">Toque num fornecedor para o usar e para que seja o que o widget e o mosaico das definições rápidas ligam. Marque com estrela os que costuma alternar.</string>
+    <string name="topic_ads">Sem anúncios</string>
+    <string name="topic_malware">Sem malware</string>
+    <string name="topic_adult">Sem conteúdo adulto</string>
+    <string name="topic_custom_hidden">Os seus fornecedores ficam ocultos enquanto um filtro estiver ativo, porque a app não sabe o que bloqueiam.</string>
     <string name="category_standard">Normais</string>
     <string name="category_blocking">Bloqueio de anúncios e malware</string>
     <string name="category_family">Família (bloqueio de conteúdo adulto)</string>
