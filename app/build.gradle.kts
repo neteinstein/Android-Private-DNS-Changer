@@ -16,10 +16,20 @@ kotlin {
 
 android {
     namespace = "org.neteinstein.privatednschanger"
-    compileSdk =
-        libs.versions.android.compileSdk
-            .get()
-            .toInt()
+    // Compose 1.13 (BOM 2026.11.01) needs compileSdk 37.1 or later; minor SDK levels need this form.
+    compileSdk {
+        version =
+            release(
+                libs.versions.android.compileSdk
+                    .get()
+                    .toInt(),
+            ) {
+                minorApiLevel =
+                    libs.versions.android.compileSdkMinor
+                        .get()
+                        .toInt()
+            }
+    }
 
     defaultConfig {
         applicationId = "org.neteinstein.privatednschanger"
