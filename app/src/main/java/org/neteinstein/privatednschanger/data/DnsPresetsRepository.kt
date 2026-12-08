@@ -153,10 +153,12 @@ class DnsPresetsRepository
                     standard("AdGuard (unfiltered)", "unfiltered.adguard-dns.com"),
                     standard("DNS4EU", "unfiltered.joindns4.eu"),
                     standard("DNS.SB", "dot.sb"),
+                    standard("OpenDNS", "dns.opendns.com"),
                     standard("Quad9 (ECS)", "dns11.quad9.net"),
                     blocking("Cloudflare (malware blocking)", "security.cloudflare-dns.com"),
                     blocking("AdGuard", "dns.adguard-dns.com"),
                     blocking("Mullvad (ad blocking)", "adblock.dns.mullvad.net"),
+                    blocking("Control D (malware blocking)", "p1.freedns.controld.com"),
                     blocking("Control D (ads & tracking)", "p2.freedns.controld.com"),
                     blocking("DNS4EU (malware blocking)", "protective.joindns4.eu"),
                     blocking("DNS4EU (ad blocking)", "noads.joindns4.eu"),
@@ -169,6 +171,7 @@ class DnsPresetsRepository
                     family("DNS4EU Child", "child.joindns4.eu"),
                     family("DNS4EU Child (ad blocking)", "child-noads.joindns4.eu"),
                     family("CleanBrowsing Adult", "adult-filter-dns.cleanbrowsing.org"),
+                    family("OpenDNS FamilyShield", "familyshield.opendns.com"),
                 )
             val DEFAULT_HOST = BUILT_IN.first().host
 
