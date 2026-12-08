@@ -113,7 +113,7 @@ Broadcasts without the right token, or while automation is off, are ignored. *Ne
 ./gradlew assembleRelease && ./scripts/verify-obfuscation.sh
 ```
 
-Requires JDK 21 and Android SDK platform 37 (`scripts/setup-android-sdk.sh` installs it).
+Requires JDK 21 and Android SDK platform 37.2 (`scripts/setup-android-sdk.sh` installs it).
 
 ## CI/CD
 

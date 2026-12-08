@@ -11,7 +11,7 @@
 set -euo pipefail
 
 CMDLINE_TOOLS_BUILD="${CMDLINE_TOOLS_BUILD:-16111833}"
-PLATFORM="${ANDROID_PLATFORM:-platforms;android-37.0}"
+PLATFORM="${ANDROID_PLATFORM:-platforms;android-37.2}"
 BUILD_TOOLS="${ANDROID_BUILD_TOOLS:-build-tools;36.0.0}"
 
 SDK_DIR="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-$HOME/android-sdk}}"
