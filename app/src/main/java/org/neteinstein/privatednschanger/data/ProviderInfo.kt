@@ -8,7 +8,7 @@ import org.neteinstein.privatednschanger.data.BlockTopic.MALWARE
 
 /**
  * Who runs a DNS service and how it treats your data. Facts come from each provider's own
- * documentation and privacy policy (checked November 2026); keep [website] and [privacyPolicy]
+ * documentation and privacy policy (checked November and December 2026); keep [website] and [privacyPolicy]
  * pointing at those pages so people can read the source.
  */
 enum class DnsProvider(
@@ -91,12 +91,25 @@ enum class DnsProvider(
         "https://dns.sb/",
         "https://dns.sb/privacy/",
     ),
+    OPENDNS(
+        "Cisco Systems, Inc.",
+        R.string.country_us,
+        R.string.provider_about_opendns,
+        R.string.provider_privacy_opendns,
+        "https://www.opendns.com/home-internet-security/",
+        "https://www.opendns.com/privacy-policy/",
+    ),
 }
 
 /** Kinds of content a provider can block, used to filter the provider list. */
 enum class BlockTopic {
+    /** Ads and trackers. */
     ADS,
+
+    /** Malware, phishing and other security threats. */
     MALWARE,
+
+    /** Adult content. */
     ADULT,
 }
 
@@ -123,6 +136,7 @@ object ProviderInfo {
             "adblock.dns.mullvad.net" to info(DnsProvider.MULLVAD, R.string.filter_ads_trackers, ADS),
             "family.dns.mullvad.net" to info(DnsProvider.MULLVAD, R.string.filter_mullvad_family, ADS, MALWARE, ADULT),
             "p0.freedns.controld.com" to info(DnsProvider.CONTROL_D, R.string.filter_none),
+            "p1.freedns.controld.com" to info(DnsProvider.CONTROL_D, R.string.filter_controld_malware, MALWARE),
             "p2.freedns.controld.com" to info(DnsProvider.CONTROL_D, R.string.filter_controld_ads, ADS, MALWARE),
             "family.freedns.controld.com" to info(DnsProvider.CONTROL_D, R.string.filter_controld_family, ADS, MALWARE, ADULT),
             "unfiltered.adguard-dns.com" to info(DnsProvider.ADGUARD, R.string.filter_none),
@@ -140,6 +154,8 @@ object ProviderInfo {
             "child.joindns4.eu" to info(DnsProvider.DNS4EU, R.string.filter_dns4eu_child, MALWARE, ADULT),
             "child-noads.joindns4.eu" to info(DnsProvider.DNS4EU, R.string.filter_dns4eu_child_noads, ADS, MALWARE, ADULT),
             "dot.sb" to info(DnsProvider.DNS_SB, R.string.filter_none),
+            "dns.opendns.com" to info(DnsProvider.OPENDNS, R.string.filter_opendns, MALWARE),
+            "familyshield.opendns.com" to info(DnsProvider.OPENDNS, R.string.filter_opendns_familyshield, MALWARE, ADULT),
         )
 
     /** Details for a built-in hostname, or null for one the user added. */

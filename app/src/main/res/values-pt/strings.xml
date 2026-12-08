@@ -183,6 +183,8 @@
     <string name="provider_privacy_dns4eu">Sujeito às regras europeias de proteção de dados (RGPD), com resolução anonimizada.</string>
     <string name="provider_about_dnssb">Um resolvedor público assente na rede anycast da xTom, em 30 locais em 6 continentes.</string>
     <string name="provider_privacy_dnssb">Não regista pedidos DNS, endereços IP nem horas.</string>
+    <string name="provider_about_opendns">Um resolvedor público gratuito da Cisco. Em junho de 2024 a Cisco retirou-o de França e de Portugal para não bloquear sites por ordem judicial, por isso pode não funcionar nesses países.</string>
+    <string name="provider_privacy_opendns">Abrangido pela declaração de privacidade geral da Cisco, que não diz durante quanto tempo guarda os pedidos DNS ou os endereços IP.</string>
     <string name="filter_none">Nada. Todos os domínios são resolvidos normalmente.</string>
     <string name="filter_ads_trackers">Anúncios e rastreadores.</string>
     <string name="filter_cloudflare_security">Domínios de malware conhecidos.</string>
@@ -190,6 +192,7 @@
     <string name="filter_quad9">Domínios maliciosos: malware, phishing, spyware e botnets.</string>
     <string name="filter_quad9_ecs">Domínios maliciosos: malware, phishing, spyware e botnets. Também envia parte do seu endereço de rede (EDNS Client Subnet) aos servidores DNS dos sites, o que pode escolher um servidor mais próximo, mas é um pouco menos privado.</string>
     <string name="filter_mullvad_family">Anúncios, rastreadores, malware, conteúdo adulto e jogo.</string>
+    <string name="filter_controld_malware">Malware e outros sites perigosos conhecidos, como burlas.</string>
     <string name="filter_controld_ads">Malware, anúncios e rastreadores.</string>
     <string name="filter_controld_family">Malware, anúncios, rastreadores, conteúdo adulto e sites de drogas.</string>
     <string name="filter_adguard_family">Anúncios, rastreadores e conteúdo adulto. Ativa a Pesquisa Segura sempre que possível.</string>
@@ -199,5 +202,7 @@
     <string name="filter_dns4eu_protective">Domínios de malware, phishing e de comando e controlo.</string>
     <string name="filter_dns4eu_noads">Domínios de malware, phishing e de comando e controlo, mais anúncios e rastreadores.</string>
     <string name="filter_dns4eu_child">Domínios de malware, phishing e de comando e controlo, mais conteúdo impróprio para crianças, como conteúdo explícito, violência ou drogas.</string>
+    <string name="filter_opendns">Sites de phishing.</string>
+    <string name="filter_opendns_familyshield">Conteúdo adulto e sites de phishing.</string>
     <string name="filter_dns4eu_child_noads">Domínios de malware, phishing e de comando e controlo, conteúdo impróprio para crianças, e anúncios e rastreadores.</string>
 </resources>
