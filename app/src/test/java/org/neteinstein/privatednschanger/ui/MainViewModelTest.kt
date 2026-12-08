@@ -3,6 +3,10 @@ package org.neteinstein.privatednschanger.ui
 import android.Manifest
 import android.app.Application
 import android.provider.Settings
+import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.ViewModelStore
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.work.testing.WorkManagerTestInitHelper
@@ -59,6 +63,7 @@ class MainViewModelTest {
         object : DnsVerifier {
             override suspend fun verify(host: String): VerifyResult = verifyResult ?: awaitCancellation()
         }
+    private val viewModelStore = ViewModelStore()
     private lateinit var viewModel: MainViewModel
 
     @Before
@@ -74,23 +79,29 @@ class MainViewModelTest {
         val settings = DnsFallbackSettings(app)
         val toggle = PrivateDnsToggle(app, manager, presets, pauseStore)
         val rulesMonitor = NetworkRulesMonitor(app, manager, presets, rulesSettings, pauseStore, toggle)
-        viewModel =
-            MainViewModel(
-                context = app,
-                dnsManager = manager,
-                presetsRepository = presets,
-                toggle = toggle,
-                fallbackSettings = settings,
-                fallbackMonitor = DnsFallbackMonitor(app, manager, settings),
-                pauseController = PauseController(app, manager, presets, pauseStore, rulesMonitor, toggle),
-                pauseStore = pauseStore,
-                rulesSettings = rulesSettings,
-                rulesMonitor = rulesMonitor,
-                controlSettings = ControlSettings(app),
-                statusMonitor = NetworkStatusMonitor(app),
-                verifier = verifier,
-                shizuku = ShizukuGranter(manager),
-            )
+        // Owned by a store, as an activity would own it, so tearDown can clear it.
+        val factory =
+            viewModelFactory {
+                initializer {
+                    MainViewModel(
+                        context = app,
+                        dnsManager = manager,
+                        presetsRepository = presets,
+                        toggle = toggle,
+                        fallbackSettings = settings,
+                        fallbackMonitor = DnsFallbackMonitor(app, manager, settings),
+                        pauseController = PauseController(app, manager, presets, pauseStore, rulesMonitor, toggle),
+                        pauseStore = pauseStore,
+                        rulesSettings = rulesSettings,
+                        rulesMonitor = rulesMonitor,
+                        controlSettings = ControlSettings(app),
+                        statusMonitor = NetworkStatusMonitor(app),
+                        verifier = verifier,
+                        shizuku = ShizukuGranter(manager),
+                    )
+                }
+            }
+        viewModel = ViewModelProvider(viewModelStore, factory)[MainViewModel::class.java]
         // uiState is shared WhileSubscribed, so keep a subscriber, as the screen would.
         collectors.launch { viewModel.uiState.collect {} }
         collectors.launch { viewModel.messages.collect { messages += it } }
@@ -101,7 +112,12 @@ class MainViewModelTest {
         collectors.cancel()
         // DataStore runs each edit's transform in the caller's context. An edit the view model queued
         // on the main dispatcher must finish before Robolectric resets the main looper, or DataStore
-        // keeps waiting for it and every later test hangs. A last write behind it drains the queue.
+        // keeps waiting for it and every later test hangs.
+        // Clearing the view model first cancels its coroutines, such as a network rules start() a test
+        // never waited for, so none of them can start an edit after the drain below. A cancelled edit
+        // fails at once instead of waiting for the main looper.
+        viewModelStore.clear()
+        // A last write behind any edit already queued drains the queue.
         pumping { presets.setToggleHost(DnsPresetsRepository.DEFAULT_HOST) }
     }
 
