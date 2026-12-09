@@ -1,0 +1,36 @@
+O Private DNS Changer liga e desliga o DNS privado do Android (DNS sobre TLS) com um toque, a partir de um widget no ecrã principal ou de um mosaico nas definições rápidas. Mude entre Cloudflare 1.1.1.1, Google, Quad9, AdGuard DNS, NextDNS ou o seu próprio servidor DNS sem ter de ir a Definições → Rede → DNS privado. Sem VPN e sem root.
+
+Use-o para mudar para um DNS que bloqueia anúncios ou para um filtro familiar, e para desligar o DNS privado em segundos quando uma rede Wi-Fi, um portal cativo ou uma app não se dá bem com ele.
+
+★ Antes de instalar: configuração única com um computador ★
+O Android só deixa uma app mudar o DNS privado se tiver a permissão WRITE_SECURE_SETTINGS, e essa permissão não pode ser dada nas definições do telemóvel. Dá-a uma vez por depuração USB, com este comando:
+
+adb shell pm grant org.neteinstein.privatednschanger android.permission.WRITE_SECURE_SETTINGS
+
+A app mostra o comando com um botão para copiar. A permissão sobrevive a reinícios e atualizações; só se perde ao desinstalar a app ou limpar os dados. Sem computador? Com o Shizuku, a app dá a permissão com um botão. No Android 11+ também pode usar a depuração sem fios com uma app de terminal no telemóvel. Em Xiaomi / MIUI / HyperOS, ative também "Depuração USB (definições de segurança)" nas Opções de programador.
+
+PORQUÊ O DNS PRIVADO
+O DNS privado envia as suas consultas DNS por uma ligação cifrada DNS sobre TLS (DoT), por isso a rede onde está não as consegue ler nem alterar. Com um DNS que bloqueia anúncios ou um filtro familiar, a filtragem vale para todas as apps e browsers, sem VPN.
+
+COMO FUNCIONA
+• Escolha um fornecedor de DNS uma vez: Cloudflare, Google, Quad9, Mullvad, Control D, opções que bloqueiam anúncios e malware (AdGuard, Mullvad, Control D, Cloudflare) e filtros familiares (Cloudflare, AdGuard, CleanBrowsing, Mullvad, Control D), ou qualquer endereço seu. Cole um ID de configuração do NextDNS e a app cria o endereço. Dê um nome aos seus fornecedores.
+• Widget no ecrã principal: toque para alternar entre Desligado e o seu fornecedor. O widget largo mostra o fornecedor ativo; em 2×2 também lista os seus fornecedores favoritos para escolher.
+• Mosaico das definições rápidas: o mesmo interruptor do DNS privado nos botões por cima das notificações. Toque sem soltar para abrir a app.
+• Marque os seus favoritos com estrela e cada toque no widget ou no mosaico passa ao seguinte.
+• Pausa: DNS privado desligado durante 5 min, 15 min ou 1 hora (portais cativos, um site que não abre), depois volta sozinho.
+• Regras por rede: por exemplo, desligado no Wi-Fi onde o router filtra, e o seu fornecedor nos dados móveis ou com uma VPN ligada.
+• Mudança segura: a app acompanha o teste que o Android faz ao novo fornecedor e volta ao anterior se a ligação falhar, para que um erro de escrita não o deixe sem internet. Mostra também se o fornecedor em uso responde.
+• Deteção de falhas (opcional): se o fornecedor deixar de responder, o DNS privado passa a Automático e uma notificação permite repô-lo.
+• Atalhos no ícone da app (toque sem soltar) e suporte para Tasker / MacroDroid, protegido por um token.
+
+PRIVADA DE RAIZ
+• Sem permissão de internet: a app não consegue enviar nada para lado nenhum.
+• Sem conta, sem anúncios, sem estatísticas, sem rastreio.
+• Só escreve as duas definições que o Android usa para o DNS privado. As consultas DNS vão diretamente do telemóvel para o fornecedor que escolheu, como se o definisse nas Definições.
+
+BOM SABER
+• Funciona no Android 10 e posterior. Sem root e sem VPN: usa a definição de DNS privado do próprio Android.
+• Tema claro e escuro, cores Material You. Em português e inglês.
+• Open source: github.com/neteinstein/Android-Private-DNS-Changer
+
+O Private DNS Changer é uma app independente, sem ligação à Google, Cloudflare, Quad9, AdGuard, Mullvad, Control D, CleanBrowsing, NextDNS, Shizuku ou outro fornecedor ou app; os nomes servem só para identificar os seus serviços de DNS públicos.

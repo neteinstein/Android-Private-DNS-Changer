@@ -1,4 +1,6 @@
-Turn Android's Private DNS on and off with one tap, using the provider you chose in advance. No more digging through Settings → Network → Private DNS every time a Wi-Fi network, captive portal or app doesn't get along with it.
+Private DNS Changer turns Android's Private DNS (DNS over TLS) on and off with one tap, from a home screen widget or a Quick Settings tile. Switch between Cloudflare 1.1.1.1, Google, Quad9, AdGuard DNS, NextDNS or your own DNS server without digging through Settings → Network → Private DNS. No VPN and no root needed.
+
+Use it to switch to an ad-blocking DNS or a family filter, and to turn Private DNS off in seconds when a Wi-Fi network, captive portal or app doesn't get along with it.
 
 ★ Before you install: one-time setup with a computer ★
 Android only lets an app change Private DNS if it holds the WRITE_SECURE_SETTINGS permission, and that permission cannot be granted from the phone's own settings. You grant it once over USB debugging with this command:
@@ -7,10 +9,13 @@ adb shell pm grant org.neteinstein.privatednschanger android.permission.WRITE_SE
 
 The app shows the command with a copy button. The grant survives reboots and app updates; it is only lost if you uninstall the app or clear its data. No computer? If you use Shizuku, the app grants it for you with one button. On Android 11 and later you can also use Wireless debugging from a terminal app on the phone. On Xiaomi / MIUI / HyperOS, also turn on "USB debugging (Security settings)" in Developer options.
 
-HOW IT WORKS
-• Pick a provider once: Cloudflare, Google, Quad9, Mullvad, Control D, ad- and malware-blocking options (AdGuard, Mullvad, Control D, Cloudflare) and family filters (Cloudflare, AdGuard, CleanBrowsing, Mullvad, Control D), or any hostname of your own. Paste a NextDNS configuration ID and the app builds the address. Give your own providers a name.
+WHY PRIVATE DNS
+Private DNS sends your DNS lookups over an encrypted DNS over TLS (DoT) connection, so the network you are on can't read or change them. With an ad-blocking or family DNS provider, the filtering works in every app and browser on the phone, without a VPN.
+
+HOW THE DNS CHANGER WORKS
+• Pick a DNS provider once: Cloudflare, Google, Quad9, Mullvad, Control D, ad- and malware-blocking options (AdGuard, Mullvad, Control D, Cloudflare) and family filters (Cloudflare, AdGuard, CleanBrowsing, Mullvad, Control D), or any hostname of your own. Paste a NextDNS configuration ID and the app builds the address. Give your own providers a name.
 • Home screen widget: tap to switch between Off and your provider. The wide widget shows the active provider; at 2×2 it also lists your favourite providers to pick from.
-• Quick Settings tile: the same switch in the buttons above your notifications. Long-press it to open the app.
+• Quick Settings tile: the same Private DNS toggle in the buttons above your notifications. Long-press it to open the app.
 • Star your favourites and a tap on the widget or tile steps through them.
 • Pause: Private DNS off for 5 minutes, 15 minutes or an hour (captive portals, a site that won't load), then back on by itself.
 • Network rules: for example, off on Wi-Fi where your router filters, and your provider on mobile data or while a VPN is on.
@@ -24,8 +29,8 @@ PRIVATE BY DESIGN
 • It only writes the two system settings Android itself uses for Private DNS. Your DNS queries go from your phone straight to the provider you chose, exactly as if you had set it in Settings.
 
 GOOD TO KNOW
-• Works on Android 10 and later.
+• Works on Android 10 and later. No root and no VPN: it uses Android's own Private DNS setting.
 • Light and dark theme, Material You colours. English and Portuguese.
-• Open source: github.com/neteinstein/Private-DNS-Changer
+• Open source: github.com/neteinstein/Android-Private-DNS-Changer
 
 Private DNS Changer is an independent app. It is not affiliated with or endorsed by Google, Cloudflare, Quad9, AdGuard, Mullvad, Control D, CleanBrowsing, NextDNS, Shizuku or any other DNS provider or app; their names are used only to identify their public DNS services.
