@@ -1,0 +1,1 @@
+DNS privado (DNS sobre TLS) num toque: widget e definições rápidas. Sem VPN.

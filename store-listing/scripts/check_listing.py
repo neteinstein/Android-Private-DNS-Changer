@@ -6,6 +6,8 @@ characters. Images: icon 512 x 512 PNG (alpha allowed, <= 1 MB); feature graphic
 alpha; 2-8 phone screenshots without alpha, sides 320-3840 px, long side <= 2 x short side, <= 8 MB;
 up to 8 tablet screenshots per size, 16:9 or 9:16, sides 320-3840 px (7") or 1080-7680 px (10").
 Needs Pillow. Exits non-zero on the first failed check of each file, after listing them all.
+A translated listing (any locale other than default-language.txt) may have text only: Play then
+shows the default language's graphics and release notes.
 """
 
 import sys
@@ -54,9 +56,16 @@ def check_image(path, size=None, alpha_ok=False, max_bytes=8 * 1024 * 1024, side
 
 
 def main():
+    default = (STORE / "default-language.txt").read_text(encoding="utf-8").strip()
     for listing in sorted(path for path in (STORE / "listings").iterdir() if path.is_dir()):
         counts = {name: check_text(listing / name, limit) for name, limit in TEXT_LIMITS.items()}
         graphics = listing / "graphics"
+        notes = STORE / "release-notes" / listing.name / "default.txt"
+        if listing.name != default and not graphics.exists():
+            if notes.exists():
+                counts["release notes"] = check_text(notes, NOTES_LIMIT)
+            print(listing.name, ", ".join(f"{name} {count}" for name, count in counts.items()), f"(text only: {default} graphics)")
+            continue
         check_image(graphics / "icon/1.png", (512, 512), alpha_ok=True, max_bytes=1024 * 1024)
         check_image(graphics / "feature-graphic/1.png", (1024, 500), max_bytes=15 * 1024 * 1024)
         shots = sorted((graphics / "phone-screenshots").glob("*.png"))
@@ -70,7 +79,6 @@ def main():
             for shot in tablet_shots:
                 check_image(shot, sides=sides)
             tablets.append(str(len(tablet_shots)))
-        notes = STORE / "release-notes" / listing.name / "default.txt"
         counts["release notes"] = check_text(notes, NOTES_LIMIT)
         print(listing.name, ", ".join(f"{name} {count}" for name, count in counts.items()), f"screenshots {len(shots)}, tablet {' + '.join(tablets)}")
 

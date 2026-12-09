@@ -1,8 +1,10 @@
 # Play Store listing
 
-Everything the Play Console asks for to publish Private DNS Changer, in **en-US** (the app's only
-language). The folder follows the layout of Gradle Play Publisher's `src/main/play` directory, so
-it can be wired into the build later (see the end of this file). For now you upload it by hand.
+Everything the Play Console asks for to publish Private DNS Changer, in **en-US** (the default
+language), plus translated text for **pt-PT** and **pt-BR**: the app itself is in English and
+European Portuguese, and Android shows the Portuguese UI to Brazilian users too. The folder
+follows the layout of Gradle Play Publisher's `src/main/play` directory, so it can be wired into
+the build later (see the end of this file). For now you upload it by hand.
 
 ```
 store-listing/
@@ -11,12 +13,15 @@ store-listing/
 ├── listings/en-US/
 │   ├── title.txt                 App name on the listing (≤ 30)
 │   ├── short-description.txt     (≤ 80)
-│   ├── full-description.txt      (≤ 4000); explains the adb setup first, ends with the
-│   │                             non-affiliation note for the DNS provider names
+│   ├── full-description.txt      (≤ 4000); keywords first (Private DNS, DNS over TLS, widget,
+│   │                             Quick Settings, no VPN/root), then the adb setup, ends with
+│   │                             the non-affiliation note for the DNS provider names
 │   └── graphics/
 │       ├── icon/1.png            512 × 512, 32-bit PNG
 │       ├── feature-graphic/1.png 1024 × 500, PNG without alpha
 │       └── phone-screenshots/    4 × 1080 × 1920 (9:16), PNG without alpha
+├── listings/pt-PT/, pt-BR/       Translated title and descriptions only; Play shows the en-US
+│                                 graphics and release notes for these languages
 ├── release-notes/en-US/default.txt   "What's new" for the first release (≤ 500)
 ├── privacy-policy/
 │   ├── index.html                The policy, published at /privacy-policy/ on GitHub Pages
@@ -75,6 +80,7 @@ Not needed for this app:
 | Grow users → Store presence → Main store listing → App name | `listings/en-US/title.txt` |
 | … → Short description | `listings/en-US/short-description.txt` |
 | … → Full description | `listings/en-US/full-description.txt` |
+| … → Manage translations → Add your own translation text → Portuguese (Portugal) / Portuguese (Brazil) | `listings/pt-PT/*.txt`, `listings/pt-BR/*.txt` |
 | … → App icon | `listings/en-US/graphics/icon/1.png` |
 | … → Feature graphic | `listings/en-US/graphics/feature-graphic/1.png` |
 | … → Phone screenshots | `listings/en-US/graphics/phone-screenshots/1.png` … `4.png`, in order |
@@ -123,7 +129,7 @@ DejaVu Sans otherwise.
 ## Keeping it true
 
 - If a feature, a provider, a user-visible string or a permission changes, update the full
-  description, the privacy policy (`en-US.md` and `index.html`, with a new date) and
+  description (en-US, pt-PT and pt-BR), the privacy policy (`en-US.md` and `index.html`, with a new date) and
   `play-console/app-content.md`.
 - The "no data collected" answer and the privacy policy depend on the app having no `INTERNET`
   permission. Adding one means redoing the Data safety form and the policy before that release.
