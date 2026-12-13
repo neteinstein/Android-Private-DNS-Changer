@@ -118,6 +118,35 @@ class MainScreenshotTest {
         composeRule.onRoot().captureRoboImage("src/test/screenshots/main_permission_missing.png")
     }
 
+    private fun showSettings(dark: Boolean) {
+        show(
+            MainUiState(
+                hasPermission = true,
+                grantCommand = command,
+                dns = PrivateDnsState(PrivateDnsMode.HOSTNAME, "dns.google"),
+                toggleHost = "dns.google",
+                fallbackEnabled = true,
+            ),
+            dark = dark,
+        )
+        composeRule.onNodeWithContentDescription("Settings").performClick()
+    }
+
+    @Test
+    fun settings() {
+        showSettings(dark = false)
+        composeRule.onNodeWithText("System mode").assertIsDisplayed()
+        composeRule.onRoot().captureRoboImage("src/test/screenshots/settings.png")
+    }
+
+    @Test
+    fun settingsAboutDark() {
+        showSettings(dark = true)
+        composeRule.onNode(hasScrollToNodeAction()).performScrollToNode(hasText("Source code"))
+        composeRule.onNodeWithText("Made by Pedro Vicente").assertIsDisplayed()
+        composeRule.onRoot().captureRoboImage("src/test/screenshots/settings_about_dark.png")
+    }
+
     @Test
     fun actionsAreWired() {
         val calls = mutableListOf<String>()

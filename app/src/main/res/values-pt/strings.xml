@@ -74,13 +74,15 @@
     <string name="nextdns_add">Adicionar NextDNS</string>
     <string name="nextdns_name">NextDNS (%1$s)</string>
 
-    <string name="section_system_mode">Avançado: modo do sistema</string>
+    <string name="section_system_mode">Modo do sistema</string>
 
     <!-- Definições e sobre -->
     <string name="settings">Definições</string>
     <string name="back">Voltar</string>
     <string name="section_about">Sobre</string>
     <string name="made_by">Feito por Pedro Vicente</string>
+    <string name="version">Versão %1$s</string>
+    <string name="open_link">Abrir %1$s</string>
     <string name="more_apps">Outras utilidades do mesmo autor</string>
     <string name="app_sms_toolbox_hint">Faça cópia de segurança e restaure as suas mensagens, reencaminhe-as por regras e agende SMS.</string>
     <string name="app_wifi_doctor_hint">Veja todos os canais Wi-Fi à sua volta e o que está na sua rede.</string>
