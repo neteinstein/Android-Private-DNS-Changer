@@ -19,7 +19,7 @@ roborazzi = "1.79.0"
 kover = "0.9.11"
 ktlintGradle = "14.2.0"
 ktlint = "1.8.0"
-composeRules = "0.6.8"
+composeRules = "0.6.10"
 playPublisher = "4.1.2"
 shizuku = "13.1.5"
 
