@@ -6,9 +6,11 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.github.takahirom.roborazzi.captureRoboImage
@@ -133,16 +135,32 @@ class MainScreenshotTest {
                     onAddTile = { calls += "tile" },
                     onOpenPrivacyPolicy = { calls += "privacy" },
                     onOpenSource = { calls += "source" },
+                    onOpenUrl = { calls += "url:$it" },
                 ),
         )
         composeRule.onNodeWithText("Add widget").performClick()
         composeRule.onNodeWithText("Add quick tile").performClick()
         composeRule.onNodeWithText("Quad9").performClick()
         composeRule.onNodeWithText("Off").performClick()
-        // The footer sits past the end of the screen in the lazy list; scroll it into composition first.
+        composeRule.onNodeWithContentDescription("Settings").performClick()
+        // The footer sits past the end of the settings list; scroll it into composition first.
         composeRule.onNode(hasScrollToNodeAction()).performScrollToNode(hasText("Privacy policy"))
         composeRule.onNodeWithText("Privacy policy").performClick()
         composeRule.onNodeWithText("Source code").performClick()
-        assertEquals(listOf("widget", "tile", "use:dns.quad9.net", "toggle", "privacy", "source"), calls)
+        composeRule.onNodeWithText("Made by Pedro Vicente").performScrollTo().performClick()
+        composeRule.onNodeWithText("WiFi Doctor").performScrollTo().performClick()
+        assertEquals(
+            listOf(
+                "widget",
+                "tile",
+                "use:dns.quad9.net",
+                "toggle",
+                "privacy",
+                "source",
+                "url:https://pedrovicente.pt",
+                "url:https://play.google.com/store/apps/details?id=org.neteinstein.wifidoctor",
+            ),
+            calls,
+        )
     }
 }

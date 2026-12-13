@@ -76,6 +76,16 @@
 
     <string name="section_system_mode">Avançado: modo do sistema</string>
 
+    <!-- Definições e sobre -->
+    <string name="settings">Definições</string>
+    <string name="back">Voltar</string>
+    <string name="section_about">Sobre</string>
+    <string name="made_by">Feito por Pedro Vicente</string>
+    <string name="more_apps">Outras utilidades do mesmo autor</string>
+    <string name="app_sms_toolbox_hint">Faça cópia de segurança e restaure as suas mensagens, reencaminhe-as por regras e agende SMS.</string>
+    <string name="app_wifi_doctor_hint">Veja todos os canais Wi-Fi à sua volta e o que está na sua rede.</string>
+    <string name="app_perfsentient_hint">Encontre as apps que tornam o telemóvel lento, mostram anúncios ou gastam bateria.</string>
+
     <string name="section_rules">Regras por rede</string>
     <string name="rules_title">Mudar o DNS privado consoante a rede</string>
     <string name="rules_hint">Por exemplo, desligado no Wi-Fi onde o router ou um Pi-hole filtra, e o seu fornecedor nos dados móveis. As regras aplicam-se quando muda de rede, por isso uma alteração que faça mantém-se até lá.</string>
