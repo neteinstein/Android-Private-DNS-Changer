@@ -47,7 +47,6 @@ internal fun NetworkRulesSection(
     onRuleChange: (RuleTarget, RuleAction) -> Unit,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        SectionTitle(stringResource(R.string.section_rules))
         ListItem(
             headlineContent = { Text(stringResource(R.string.rules_title)) },
             supportingContent = { Text(stringResource(R.string.rules_hint)) },
@@ -105,7 +104,6 @@ internal fun FallbackSection(
     onPeriodicMinutesChange: (Int) -> Unit,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        SectionTitle(stringResource(R.string.section_fallback))
         ListItem(
             headlineContent = { Text(stringResource(R.string.fallback_switch)) },
             supportingContent = { Text(stringResource(R.string.fallback_hint)) },
@@ -169,7 +167,6 @@ internal fun AutomationSection(
     val clipboard = LocalClipboard.current
     val scope = rememberCoroutineScope()
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        SectionTitle(stringResource(R.string.section_automation))
         ListItem(
             headlineContent = { Text(stringResource(R.string.automation_title)) },
             supportingContent = { Text(stringResource(R.string.automation_hint)) },

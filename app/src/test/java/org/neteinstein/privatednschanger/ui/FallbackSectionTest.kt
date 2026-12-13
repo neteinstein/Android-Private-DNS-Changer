@@ -8,6 +8,7 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onLast
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -24,7 +25,7 @@ import org.neteinstein.privatednschanger.ui.theme.PrivateDnsTheme
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
-/** The "DNS failure detection" section of the main screen: what it shows and what it calls. */
+/** The "DNS failure detection" section of the settings screen: what it shows and what it calls. */
 @RunWith(AndroidJUnit4::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [36], qualifiers = "w360dp-h800dp-xxhdpi")
@@ -41,7 +42,8 @@ class FallbackSectionTest {
                 MainContent(state = state, actions = actions, canAddTile = true)
             }
         }
-        // The section sits near the end of the lazy list; bring it into composition.
+        composeRule.onNodeWithContentDescription("Settings").performClick()
+        // The section sits in the settings list; bring it into composition.
         composeRule.onNode(hasScrollToNodeAction()).performScrollToNode(hasText("Revert to Automatic when DNS fails"))
     }
 
@@ -88,7 +90,7 @@ class FallbackSectionTest {
 
         composeRule.onNodeWithText("Wait before reverting").performScrollTo().assertIsDisplayed()
         composeRule.onNodeWithText("Also check periodically").performScrollTo().assertIsDisplayed()
-        // The pause row above offers "5 min" too; the period picker is the later one.
+        // The period picker is the last "5 min" on the screen.
         composeRule
             .onAllNodesWithText("5 min")
             .onLast()

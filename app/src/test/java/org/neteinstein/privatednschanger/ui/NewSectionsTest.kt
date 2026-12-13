@@ -72,6 +72,10 @@ class NewSectionsTest {
         }
     }
 
+    private fun openSettings() {
+        composeRule.onNodeWithContentDescription("Settings").performClick()
+    }
+
     private fun scrollTo(text: String) {
         composeRule.onNode(hasScrollToNodeAction()).performScrollToNode(hasText(text))
     }
@@ -143,6 +147,7 @@ class NewSectionsTest {
     @Test
     fun `rules are switched on and set per network type`() {
         show(on.copy(rules = NetworkRules(enabled = true, wifi = RuleAction.OFF)))
+        openSettings()
         scrollTo("While a VPN is on")
         composeRule.onNodeWithText("On mobile data").assertIsDisplayed()
         // "Provider" only appears in the rule rows: Wi-Fi, mobile data, VPN.
@@ -155,6 +160,7 @@ class NewSectionsTest {
     @Test
     fun `rules are off until switched on`() {
         show(on)
+        openSettings()
         scrollTo("Change Private DNS by network")
         composeRule.onNodeWithText("On Wi-Fi").assertDoesNotExist()
     }
@@ -162,6 +168,7 @@ class NewSectionsTest {
     @Test
     fun `automation shows its token`() {
         show(on.copy(automationEnabled = true, automationToken = "secret-token"))
+        openSettings()
         scrollTo("New token")
         composeRule.onNodeWithText("secret-token").assertIsDisplayed()
         composeRule.onNodeWithText("New token").performClick()
