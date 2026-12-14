@@ -142,7 +142,7 @@ class MainScreenshotTest {
     @Test
     fun settingsAboutDark() {
         showSettings(dark = true)
-        composeRule.onNode(hasScrollToNodeAction()).performScrollToNode(hasText("Source code"))
+        composeRule.onNode(hasScrollToNodeAction()).performScrollToNode(hasText("Made by Pedro Vicente"))
         composeRule.onNodeWithText("Made by Pedro Vicente").assertIsDisplayed()
         composeRule.onRoot().captureRoboImage("src/test/screenshots/settings_about_dark.png")
     }
