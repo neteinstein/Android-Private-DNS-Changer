@@ -21,10 +21,12 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.OpenInNew
 import androidx.compose.material.icons.filled.Code
 import androidx.compose.material.icons.filled.HealthAndSafety
+import androidx.compose.material.icons.filled.MonitorHeart
 import androidx.compose.material.icons.filled.NetworkCheck
 import androidx.compose.material.icons.filled.Policy
 import androidx.compose.material.icons.filled.SettingsSuggest
 import androidx.compose.material.icons.filled.SmartToy
+import androidx.compose.material.icons.filled.Sms
 import androidx.compose.material.icons.filled.Wifi
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -76,7 +78,7 @@ internal data class OtherApp(
     val tag: Int? = null,
 )
 
-internal val OTHER_APPS =
+internal val TOGETHER_APPS =
     listOf(
         OtherApp(
             R.string.app_signum,
@@ -85,6 +87,24 @@ internal val OTHER_APPS =
             Icons.Filled.Wifi,
             listOf(Color(0xFF1E88E5), Color(0xFF3949AB)),
             tag = R.string.works_together,
+        ),
+    )
+
+internal val OTHER_APPS =
+    listOf(
+        OtherApp(
+            R.string.app_sms_toolbox,
+            R.string.app_sms_toolbox_hint,
+            "https://play.google.com/store/apps/details?id=com.neteinstein.smsredirect",
+            Icons.Filled.Sms,
+            listOf(Color(0xFF43A047), Color(0xFF00897B)),
+        ),
+        OtherApp(
+            R.string.app_perfsentient,
+            R.string.app_perfsentient_hint,
+            "https://play.google.com/store/apps/details?id=org.neteinstein.perfsentient",
+            Icons.Filled.MonitorHeart,
+            listOf(Color(0xFFE53935), Color(0xFF8E24AA)),
         ),
     )
 
@@ -168,15 +188,12 @@ fun SettingsContent(
 
             item { AboutHeader(onOpenAuthor = { actions.onOpenUrl(AUTHOR_URL) }) }
 
-            item {
-                Text(
-                    stringResource(R.string.more_apps),
-                    style = MaterialTheme.typography.titleSmall,
-                    color = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.padding(start = 4.dp, top = 4.dp),
-                )
+            item { AppsHeader(stringResource(R.string.apps_together)) }
+            TOGETHER_APPS.forEach { app ->
+                item(key = app.url) { OtherAppCard(app, onClick = { actions.onOpenUrl(app.url) }) }
             }
 
+            item { AppsHeader(stringResource(R.string.more_apps)) }
             OTHER_APPS.forEach { app ->
                 item(key = app.url) { OtherAppCard(app, onClick = { actions.onOpenUrl(app.url) }) }
             }
@@ -339,6 +356,16 @@ private fun AboutHeader(onOpenAuthor: () -> Unit) {
             }
         }
     }
+}
+
+@Composable
+private fun AppsHeader(text: String) {
+    Text(
+        text,
+        style = MaterialTheme.typography.titleSmall,
+        color = MaterialTheme.colorScheme.primary,
+        modifier = Modifier.padding(start = 4.dp, top = 4.dp),
+    )
 }
 
 @Composable
