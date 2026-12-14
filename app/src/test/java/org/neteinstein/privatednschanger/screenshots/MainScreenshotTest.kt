@@ -177,7 +177,7 @@ class MainScreenshotTest {
         composeRule.onNodeWithText("Privacy policy").performClick()
         composeRule.onNodeWithText("Source code").performClick()
         composeRule.onNodeWithText("Made by Pedro Vicente").performScrollTo().performClick()
-        composeRule.onNodeWithText("WiFi Doctor").performScrollTo().performClick()
+        composeRule.onNodeWithText("Signum Wi-Fi").performScrollTo().performClick()
         assertEquals(
             listOf(
                 "widget",

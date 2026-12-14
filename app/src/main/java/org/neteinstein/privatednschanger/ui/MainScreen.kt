@@ -261,7 +261,7 @@ fun MainContent(
                 item { PermissionCard(state.grantCommand, state.shizuku, actions.onGrantWithShizuku) }
             }
 
-            item { ToggleCard(state, enabled = enabled, onToggle = actions.onToggle) }
+            item { ToggleCard(state, enabled = enabled, onToggle = actions.onToggle, onOpenSignum = { actions.onOpenUrl(SIGNUM_URL) }) }
 
             if (enabled && (state.isOn || state.pause != null)) {
                 item { PauseRow(state, onPause = actions.onPause, onResume = actions.onResume) }
@@ -446,6 +446,7 @@ private fun ToggleCard(
     state: MainUiState,
     enabled: Boolean,
     onToggle: () -> Unit,
+    onOpenSignum: () -> Unit = {},
 ) {
     val dns = state.dns
     Card(
@@ -493,8 +494,24 @@ private fun ToggleCard(
                     style = MaterialTheme.typography.bodyMedium,
                 )
                 HealthLine(state)
+                if (state.suggestSignum) SignumSuggestion(onOpen = onOpenSignum)
             }
             Switch(checked = state.isOn, onCheckedChange = { onToggle() }, enabled = enabled)
+        }
+    }
+}
+
+/** Shown when DNS fails while on Wi-Fi: the problem may be the Wi-Fi itself, which Signum Wi-Fi analyses. */
+@Composable
+private fun SignumSuggestion(onOpen: () -> Unit) {
+    Column(Modifier.padding(top = 4.dp)) {
+        Text(
+            stringResource(R.string.signum_suggestion),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        TextButton(onClick = onOpen, contentPadding = PaddingValues(horizontal = 0.dp)) {
+            Text(stringResource(R.string.signum_open))
         }
     }
 }

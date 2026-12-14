@@ -65,6 +65,7 @@ import org.neteinstein.privatednschanger.R
 import org.neteinstein.privatednschanger.data.PrivateDnsMode
 
 const val AUTHOR_URL = "https://pedrovicente.pt"
+const val SIGNUM_URL = "https://play.google.com/store/apps/details?id=org.neteinstein.wifidoctor"
 
 /** Another app by the same author, listed in the About section with its own accent colours. */
 internal data class OtherApp(
@@ -73,6 +74,8 @@ internal data class OtherApp(
     val url: String,
     val icon: ImageVector,
     val colors: List<Color>,
+    /** Optional tag shown on the card, e.g. that the app works together with this one. */
+    val tag: Int? = null,
 )
 
 internal val OTHER_APPS =
@@ -85,11 +88,12 @@ internal val OTHER_APPS =
             listOf(Color(0xFF43A047), Color(0xFF00897B)),
         ),
         OtherApp(
-            R.string.app_wifi_doctor,
-            R.string.app_wifi_doctor_hint,
-            "https://play.google.com/store/apps/details?id=org.neteinstein.wifidoctor",
+            R.string.app_signum,
+            R.string.app_signum_hint,
+            SIGNUM_URL,
             Icons.Filled.Wifi,
             listOf(Color(0xFF1E88E5), Color(0xFF3949AB)),
+            tag = R.string.works_together,
         ),
         OtherApp(
             R.string.app_perfsentient,
@@ -379,6 +383,20 @@ private fun OtherAppCard(
             Spacer(Modifier.size(16.dp))
             Column(Modifier.weight(1f)) {
                 Text(name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                if (app.tag != null) {
+                    Surface(
+                        shape = RoundedCornerShape(50),
+                        color = MaterialTheme.colorScheme.tertiaryContainer,
+                        modifier = Modifier.padding(vertical = 2.dp),
+                    ) {
+                        Text(
+                            stringResource(app.tag),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onTertiaryContainer,
+                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
+                        )
+                    }
+                }
                 Text(
                     stringResource(app.hint),
                     style = MaterialTheme.typography.bodySmall,

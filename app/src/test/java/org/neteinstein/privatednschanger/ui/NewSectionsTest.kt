@@ -48,6 +48,7 @@ class NewSectionsTest {
             onSetCycleFavorites = { calls += "cycle:$it" },
             onUseHostname = { calls += "use:$it" },
             onUseNextDns = { calls += "nextdns:$it" },
+            onOpenUrl = { calls += "url:$it" },
             onRemoveCustom = { calls += "remove:$it" },
             onSetRulesEnabled = { calls += "rules:$it" },
             onSetRule = { target, action -> calls += "rule:$target:$action" },
@@ -88,6 +89,16 @@ class NewSectionsTest {
         composeRule.onAllNodesWithText("15 min").onFirst().performClick()
 
         assertEquals(listOf("pause:15"), calls)
+    }
+
+    @Test
+    fun `failing dns on wifi suggests Signum`() {
+        show(on.copy(health = DnsHealthStatus.NOT_WORKING, onWifi = true))
+
+        composeRule.onNodeWithText("Analyse with Signum").assertIsDisplayed()
+        composeRule.onNodeWithText("Analyse with Signum").performClick()
+
+        assertEquals(listOf("url:$SIGNUM_URL"), calls)
     }
 
     @Test
