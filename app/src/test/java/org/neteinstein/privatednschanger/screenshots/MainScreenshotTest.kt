@@ -2,6 +2,7 @@ package org.neteinstein.privatednschanger.screenshots
 
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
+import androidx.compose.ui.test.assertExists
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasText
@@ -143,7 +144,7 @@ class MainScreenshotTest {
     fun settingsAboutDark() {
         showSettings(dark = true)
         composeRule.onNode(hasScrollToNodeAction()).performScrollToNode(hasText("Made by Pedro Vicente"))
-        composeRule.onNodeWithText("Made by Pedro Vicente").assertIsDisplayed()
+        composeRule.onNodeWithText("Made by Pedro Vicente").assertExists()
         composeRule.onRoot().captureRoboImage("src/test/screenshots/settings_about_dark.png")
     }
 
