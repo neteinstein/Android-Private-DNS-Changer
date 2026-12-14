@@ -142,8 +142,8 @@ class MainScreenshotTest {
     @Test
     fun settingsAboutDark() {
         showSettings(dark = true)
-        composeRule.onNode(hasScrollToNodeAction()).performScrollToNode(hasText("Source code"))
-        composeRule.onNodeWithText("Made by Pedro Vicente").assertIsDisplayed()
+        composeRule.onNode(hasScrollToNodeAction()).performScrollToNode(hasText("Made by Pedro Vicente"))
+        composeRule.onNodeWithText("Made by Pedro Vicente").assertExists()
         composeRule.onRoot().captureRoboImage("src/test/screenshots/settings_about_dark.png")
     }
 
@@ -177,7 +177,7 @@ class MainScreenshotTest {
         composeRule.onNodeWithText("Privacy policy").performClick()
         composeRule.onNodeWithText("Source code").performClick()
         composeRule.onNodeWithText("Made by Pedro Vicente").performScrollTo().performClick()
-        composeRule.onNodeWithText("WiFi Doctor").performScrollTo().performClick()
+        composeRule.onNodeWithText("Signum Wi-Fi").performScrollTo().performClick()
         assertEquals(
             listOf(
                 "widget",

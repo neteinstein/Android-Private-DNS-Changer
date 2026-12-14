@@ -65,6 +65,7 @@ import org.neteinstein.privatednschanger.R
 import org.neteinstein.privatednschanger.data.PrivateDnsMode
 
 const val AUTHOR_URL = "https://pedrovicente.pt"
+const val SIGNUM_URL = "https://play.google.com/store/apps/details?id=org.neteinstein.wifidoctor"
 
 /** Another app by the same author, listed in the About section with its own accent colours. */
 internal data class OtherApp(
@@ -73,7 +74,21 @@ internal data class OtherApp(
     val url: String,
     val icon: ImageVector,
     val colors: List<Color>,
+    /** Optional tag shown on the card, e.g. that the app works together with this one. */
+    val tag: Int? = null,
 )
+
+internal val TOGETHER_APPS =
+    listOf(
+        OtherApp(
+            R.string.app_signum,
+            R.string.app_signum_hint,
+            SIGNUM_URL,
+            Icons.Filled.Wifi,
+            listOf(Color(0xFF1E88E5), Color(0xFF3949AB)),
+            tag = R.string.works_together,
+        ),
+    )
 
 internal val OTHER_APPS =
     listOf(
@@ -83,13 +98,6 @@ internal val OTHER_APPS =
             "https://play.google.com/store/apps/details?id=com.neteinstein.smsredirect",
             Icons.Filled.Sms,
             listOf(Color(0xFF43A047), Color(0xFF00897B)),
-        ),
-        OtherApp(
-            R.string.app_wifi_doctor,
-            R.string.app_wifi_doctor_hint,
-            "https://play.google.com/store/apps/details?id=org.neteinstein.wifidoctor",
-            Icons.Filled.Wifi,
-            listOf(Color(0xFF1E88E5), Color(0xFF3949AB)),
         ),
         OtherApp(
             R.string.app_perfsentient,
@@ -180,15 +188,12 @@ fun SettingsContent(
 
             item { AboutHeader(onOpenAuthor = { actions.onOpenUrl(AUTHOR_URL) }) }
 
-            item {
-                Text(
-                    stringResource(R.string.more_apps),
-                    style = MaterialTheme.typography.titleSmall,
-                    color = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.padding(start = 4.dp, top = 4.dp),
-                )
+            item { AppsHeader(stringResource(R.string.apps_together)) }
+            TOGETHER_APPS.forEach { app ->
+                item(key = app.url) { OtherAppCard(app, onClick = { actions.onOpenUrl(app.url) }) }
             }
 
+            item { AppsHeader(stringResource(R.string.more_apps)) }
             OTHER_APPS.forEach { app ->
                 item(key = app.url) { OtherAppCard(app, onClick = { actions.onOpenUrl(app.url) }) }
             }
@@ -354,6 +359,16 @@ private fun AboutHeader(onOpenAuthor: () -> Unit) {
 }
 
 @Composable
+private fun AppsHeader(text: String) {
+    Text(
+        text,
+        style = MaterialTheme.typography.titleSmall,
+        color = MaterialTheme.colorScheme.primary,
+        modifier = Modifier.padding(start = 4.dp, top = 4.dp),
+    )
+}
+
+@Composable
 private fun OtherAppCard(
     app: OtherApp,
     onClick: () -> Unit,
@@ -379,6 +394,20 @@ private fun OtherAppCard(
             Spacer(Modifier.size(16.dp))
             Column(Modifier.weight(1f)) {
                 Text(name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                if (app.tag != null) {
+                    Surface(
+                        shape = RoundedCornerShape(50),
+                        color = MaterialTheme.colorScheme.tertiaryContainer,
+                        modifier = Modifier.padding(vertical = 2.dp),
+                    ) {
+                        Text(
+                            stringResource(app.tag),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onTertiaryContainer,
+                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
+                        )
+                    }
+                }
                 Text(
                     stringResource(app.hint),
                     style = MaterialTheme.typography.bodySmall,

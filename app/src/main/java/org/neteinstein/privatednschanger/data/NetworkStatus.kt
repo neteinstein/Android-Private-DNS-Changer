@@ -21,6 +21,8 @@ data class NetworkStatus(
     val validated: Boolean,
     val privateDnsActive: Boolean,
     val privateDnsServer: String?,
+    /** The active network is Wi-Fi. */
+    val wifi: Boolean = false,
 )
 
 enum class DnsHealthStatus {
@@ -141,6 +143,7 @@ class NetworkStatusMonitor
             validated = caps?.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED) == true,
             privateDnsActive = link?.isPrivateDnsActive == true,
             privateDnsServer = link?.privateDnsServerName,
+            wifi = caps?.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) == true,
         )
 
         companion object {
