@@ -21,12 +21,10 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.OpenInNew
 import androidx.compose.material.icons.filled.Code
 import androidx.compose.material.icons.filled.HealthAndSafety
-import androidx.compose.material.icons.filled.MonitorHeart
 import androidx.compose.material.icons.filled.NetworkCheck
 import androidx.compose.material.icons.filled.Policy
 import androidx.compose.material.icons.filled.SettingsSuggest
 import androidx.compose.material.icons.filled.SmartToy
-import androidx.compose.material.icons.filled.Sms
 import androidx.compose.material.icons.filled.Wifi
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -81,26 +79,12 @@ internal data class OtherApp(
 internal val OTHER_APPS =
     listOf(
         OtherApp(
-            R.string.app_sms_toolbox,
-            R.string.app_sms_toolbox_hint,
-            "https://play.google.com/store/apps/details?id=com.neteinstein.smsredirect",
-            Icons.Filled.Sms,
-            listOf(Color(0xFF43A047), Color(0xFF00897B)),
-        ),
-        OtherApp(
             R.string.app_signum,
             R.string.app_signum_hint,
             SIGNUM_URL,
             Icons.Filled.Wifi,
             listOf(Color(0xFF1E88E5), Color(0xFF3949AB)),
             tag = R.string.works_together,
-        ),
-        OtherApp(
-            R.string.app_perfsentient,
-            R.string.app_perfsentient_hint,
-            "https://play.google.com/store/apps/details?id=org.neteinstein.perfsentient",
-            Icons.Filled.MonitorHeart,
-            listOf(Color(0xFFE53935), Color(0xFF8E24AA)),
         ),
     )
 

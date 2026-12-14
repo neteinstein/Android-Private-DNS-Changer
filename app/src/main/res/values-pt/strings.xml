@@ -84,12 +84,10 @@
     <string name="version">Versão %1$s</string>
     <string name="open_link">Abrir %1$s</string>
     <string name="more_apps">Mais do mesmo autor</string>
-    <string name="app_sms_toolbox_hint">Faça cópia de segurança e restaure as suas mensagens, reencaminhe-as por regras e agende SMS.</string>
     <string name="app_signum_hint">Veja todos os canais Wi-Fi à sua volta e o que está na sua rede.</string>
     <string name="works_together">Funciona em conjunto com esta app</string>
     <string name="signum_suggestion">No Wi-Fi e nada passa? Analise a rede com o Signum Wi-Fi.</string>
     <string name="signum_open">Analisar com o Signum</string>
-    <string name="app_perfsentient_hint">Encontre as apps que tornam o telemóvel lento, mostram anúncios ou gastam bateria.</string>
 
     <string name="section_rules">Regras por rede</string>
     <string name="rules_title">Mudar o DNS privado consoante a rede</string>
