@@ -32,6 +32,7 @@ import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Pause
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Shield
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.Tune
@@ -56,9 +57,6 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Switch
@@ -211,15 +209,36 @@ fun MainContent(
     snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
     canAddTile: Boolean = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU,
 ) {
+    var showSettings by rememberSaveable { mutableStateOf(false) }
+    // Kept out here so the filter survives a trip to the settings screen.
+    var topics by rememberSaveable(stateSaver = TopicsSaver) { mutableStateOf(emptySet<BlockTopic>()) }
+    if (showSettings) {
+        SettingsContent(
+            state = state,
+            actions = actions,
+            onBack = { showSettings = false },
+            modifier = modifier,
+            snackbarHostState = snackbarHostState,
+        )
+        return
+    }
     Scaffold(
         modifier = modifier,
-        topBar = { TopAppBar(title = { Text(stringResource(R.string.tile_label)) }) },
+        topBar = {
+            TopAppBar(
+                title = { Text(stringResource(R.string.tile_label)) },
+                actions = {
+                    IconButton(onClick = { showSettings = true }) {
+                        Icon(Icons.Filled.Settings, contentDescription = stringResource(R.string.settings))
+                    }
+                },
+            )
+        },
         snackbarHost = { SnackbarHost(snackbarHostState) },
     ) { padding ->
         val enabled = state.hasPermission
         var renaming by rememberSaveable { mutableStateOf<String?>(null) }
         var infoHost by rememberSaveable { mutableStateOf<String?>(null) }
-        var topics by rememberSaveable(stateSaver = TopicsSaver) { mutableStateOf(emptySet<BlockTopic>()) }
 
         val infoPreset = state.presets.firstOrNull { it.host == infoHost }
         val info = infoPreset?.let { ProviderInfo.forHost(it.host) }
@@ -242,7 +261,7 @@ fun MainContent(
                 item { PermissionCard(state.grantCommand, state.shizuku, actions.onGrantWithShizuku) }
             }
 
-            item { ToggleCard(state, enabled = enabled, onToggle = actions.onToggle) }
+            item { ToggleCard(state, enabled = enabled, onToggle = actions.onToggle, onOpenSignum = { actions.onOpenUrl(SIGNUM_URL) }) }
 
             if (enabled && (state.isOn || state.pause != null)) {
                 item { PauseRow(state, onPause = actions.onPause, onResume = actions.onResume) }
@@ -307,62 +326,6 @@ fun MainContent(
             }
 
             item { CustomProviderSection(enabled, actions.onUseHostname, actions.onUseNextDns) }
-
-            item {
-                SectionTitle(stringResource(R.string.section_system_mode))
-                val selected = state.dns?.mode
-                SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-                    val modes = PrivateDnsMode.entries
-                    modes.forEachIndexed { index, mode ->
-                        SegmentedButton(
-                            selected = selected == mode,
-                            enabled = enabled,
-                            onClick = {
-                                when (mode) {
-                                    PrivateDnsMode.OFF -> actions.onDisable()
-                                    PrivateDnsMode.AUTOMATIC -> actions.onSetAutomatic()
-                                    PrivateDnsMode.HOSTNAME -> actions.onUseHostname(state.toggleHost)
-                                }
-                            },
-                            shape = SegmentedButtonDefaults.itemShape(index, modes.size),
-                        ) { Text(modeLabel(mode)) }
-                    }
-                }
-            }
-
-            item { NetworkRulesSection(state.rules, actions.onSetRulesEnabled, actions.onSetRule) }
-
-            item {
-                FallbackSection(
-                    enabled = state.fallbackEnabled,
-                    periodSeconds = state.fallbackPeriodSeconds,
-                    periodic = state.fallbackPeriodic,
-                    periodicMinutes = state.fallbackPeriodicMinutes,
-                    onEnabledChange = actions.onSetFallbackEnabled,
-                    onPeriodChange = actions.onSetFallbackPeriod,
-                    onPeriodicChange = actions.onSetFallbackPeriodic,
-                    onPeriodicMinutesChange = actions.onSetFallbackPeriodicMinutes,
-                )
-            }
-
-            item {
-                AutomationSection(
-                    enabled = state.automationEnabled,
-                    token = state.automationToken,
-                    onEnabledChange = actions.onSetAutomationEnabled,
-                    onRegenerate = actions.onRegenerateToken,
-                )
-            }
-
-            item {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.Center,
-                ) {
-                    TextButton(onClick = actions.onOpenPrivacyPolicy) { Text(stringResource(R.string.privacy_policy)) }
-                    TextButton(onClick = actions.onOpenSource) { Text(stringResource(R.string.source_code)) }
-                }
-            }
         }
 
         renaming?.let { host ->
@@ -483,6 +446,7 @@ private fun ToggleCard(
     state: MainUiState,
     enabled: Boolean,
     onToggle: () -> Unit,
+    onOpenSignum: () -> Unit = {},
 ) {
     val dns = state.dns
     Card(
@@ -530,8 +494,24 @@ private fun ToggleCard(
                     style = MaterialTheme.typography.bodyMedium,
                 )
                 HealthLine(state)
+                if (state.suggestSignum) SignumSuggestion(onOpen = onOpenSignum)
             }
             Switch(checked = state.isOn, onCheckedChange = { onToggle() }, enabled = enabled)
+        }
+    }
+}
+
+/** Shown when DNS fails while on Wi-Fi: the problem may be the Wi-Fi itself, which Signum Wi-Fi analyses. */
+@Composable
+private fun SignumSuggestion(onOpen: () -> Unit) {
+    Column(Modifier.padding(top = 4.dp)) {
+        Text(
+            stringResource(R.string.signum_suggestion),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        TextButton(onClick = onOpen, contentPadding = PaddingValues(horizontal = 0.dp)) {
+            Text(stringResource(R.string.signum_open))
         }
     }
 }

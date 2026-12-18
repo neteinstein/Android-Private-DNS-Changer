@@ -63,11 +63,17 @@ data class MainUiState(
     val health: DnsHealthStatus? = null,
     /** The provider being tested right after it was applied. */
     val verifyingHost: String? = null,
+    /** Connected to Wi-Fi. */
+    val onWifi: Boolean = false,
     val rules: NetworkRules = NetworkRules(),
     val automationEnabled: Boolean = false,
     val automationToken: String? = null,
     val shizuku: ShizukuStatus = ShizukuStatus.NOT_RUNNING,
 ) {
+    /** DNS is failing on Wi-Fi: worth analysing the network itself with Signum Wi-Fi. */
+    val suggestSignum: Boolean
+        get() = health == DnsHealthStatus.NOT_WORKING && onWifi && verifyingHost == null
+
     val isOn: Boolean get() = dns?.mode == PrivateDnsMode.HOSTNAME
 
     /** The display name of [host], from the provider list. */
@@ -153,7 +159,7 @@ class MainViewModel
 
         val uiState: StateFlow<MainUiState> =
             combine(base, extras, statusMonitor.observe(), verifying) { state, addExtras, status, verifyingHost ->
-                addExtras(state).copy(health = healthOf(status, state.dns), verifyingHost = verifyingHost)
+                addExtras(state).copy(health = healthOf(status, state.dns), onWifi = status?.wifi == true, verifyingHost = verifyingHost)
             }.stateIn(
                 viewModelScope,
                 SharingStarted.WhileSubscribed(5_000),

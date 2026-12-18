@@ -48,6 +48,7 @@ class NewSectionsTest {
             onSetCycleFavorites = { calls += "cycle:$it" },
             onUseHostname = { calls += "use:$it" },
             onUseNextDns = { calls += "nextdns:$it" },
+            onOpenUrl = { calls += "url:$it" },
             onRemoveCustom = { calls += "remove:$it" },
             onSetRulesEnabled = { calls += "rules:$it" },
             onSetRule = { target, action -> calls += "rule:$target:$action" },
@@ -72,6 +73,10 @@ class NewSectionsTest {
         }
     }
 
+    private fun openSettings() {
+        composeRule.onNodeWithContentDescription("Settings").performClick()
+    }
+
     private fun scrollTo(text: String) {
         composeRule.onNode(hasScrollToNodeAction()).performScrollToNode(hasText(text))
     }
@@ -84,6 +89,16 @@ class NewSectionsTest {
         composeRule.onAllNodesWithText("15 min").onFirst().performClick()
 
         assertEquals(listOf("pause:15"), calls)
+    }
+
+    @Test
+    fun `failing dns on wifi suggests Signum`() {
+        show(on.copy(health = DnsHealthStatus.NOT_WORKING, onWifi = true))
+
+        composeRule.onNodeWithText("Analyse with Signum").assertIsDisplayed()
+        composeRule.onNodeWithText("Analyse with Signum").performClick()
+
+        assertEquals(listOf("url:$SIGNUM_URL"), calls)
     }
 
     @Test
@@ -143,6 +158,7 @@ class NewSectionsTest {
     @Test
     fun `rules are switched on and set per network type`() {
         show(on.copy(rules = NetworkRules(enabled = true, wifi = RuleAction.OFF)))
+        openSettings()
         scrollTo("While a VPN is on")
         composeRule.onNodeWithText("On mobile data").assertIsDisplayed()
         // "Provider" only appears in the rule rows: Wi-Fi, mobile data, VPN.
@@ -155,6 +171,7 @@ class NewSectionsTest {
     @Test
     fun `rules are off until switched on`() {
         show(on)
+        openSettings()
         scrollTo("Change Private DNS by network")
         composeRule.onNodeWithText("On Wi-Fi").assertDoesNotExist()
     }
@@ -162,6 +179,7 @@ class NewSectionsTest {
     @Test
     fun `automation shows its token`() {
         show(on.copy(automationEnabled = true, automationToken = "secret-token"))
+        openSettings()
         scrollTo("New token")
         composeRule.onNodeWithText("secret-token").assertIsDisplayed()
         composeRule.onNodeWithText("New token").performClick()
