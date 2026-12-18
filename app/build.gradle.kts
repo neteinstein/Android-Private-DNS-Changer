@@ -14,6 +14,13 @@ kotlin {
     jvmToolchain(21)
 }
 
+hilt {
+    // Aggregate in the KSP step instead of Hilt's separate javac task: that task reads Kotlin
+    // metadata through Dagger's bundled kotlin-metadata-jvm, which (as of Dagger 2.61) cannot read
+    // Kotlin 2.5 metadata. KSP reads the classes itself, so this works with any Kotlin version.
+    enableAggregatingTask = false
+}
+
 android {
     namespace = "org.neteinstein.privatednschanger"
     // Compose 1.13 (BOM 2026.11.01) needs compileSdk 37.1 or later; minor SDK levels need this form.
